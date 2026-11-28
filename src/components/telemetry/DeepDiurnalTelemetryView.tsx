@@ -99,11 +99,19 @@ export const DeepDiurnalTelemetryView: React.FC<DeepDiurnalTelemetryViewProps> =
       const phases = getDiurnalPhasesForDay(iso, mins);
       const timeFormatted = formatTime(mins);
 
+      // Formatted date in "January 26, 2027" format
+      const formattedDate = d.toLocaleDateString('en-US', {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+      });
+
       list.push({
         key: `day-${i}-${iso}`,
         iso,
         dayLetter,
         dayFullName,
+        formattedDate,
         totalMins: mins,
         timeFormatted,
         isToday: i === 0,
@@ -166,17 +174,19 @@ export const DeepDiurnalTelemetryView: React.FC<DeepDiurnalTelemetryViewProps> =
           fontFamily: "'Science Gothic', sans-serif",
         }}
       >
-        {/* Sleek Minimalist Header: Day Title + Total Time (Zero close button, click outside to close) */}
+        {/* Sleek Minimalist Header: Day Title + Date + Total Time (Zero close button, click outside to close) */}
         <div className="diurnal-header flex items-center justify-between w-full mb-3 sm:mb-5 shrink-0">
           <div className="flex items-center gap-2">
             <span
-              className="text-[11px] sm:text-xs md:text-sm font-bold tracking-[0.14em] sm:tracking-[0.2em] uppercase text-[#38bdf8]"
+              className="text-[11px] sm:text-xs md:text-sm font-bold tracking-[0.1em] sm:tracking-[0.16em] text-[#38bdf8]"
               style={{
                 fontFamily: "'Science Gothic', sans-serif",
                 textShadow: '0 0 10px rgba(56, 189, 248, 0.6)',
               }}
             >
-              {activeDay?.dayFullName} // 24-HOUR DIURNAL BREAKDOWN
+              <span className="uppercase">{activeDay?.dayFullName}</span>
+              <span className="text-white/40 mx-1.5 sm:mx-2 font-normal">//</span>
+              <span>{activeDay?.formattedDate}</span>
             </span>
           </div>
 
