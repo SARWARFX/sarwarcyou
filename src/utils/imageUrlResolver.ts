@@ -273,8 +273,11 @@ export function getRawMediaUrl(relativePath?: string | null): string {
     return path.replace(/#t=[\d.,]+$/i, '');
   }
 
-  // Strip trailing media fragment like #t=1.0 or query parameters
-  path = path.replace(/#t=[\d.,]+$/i, '').split('?')[0];
+  // Preserve ?v=<commitHash> cache-buster if present, strip other query params & #t=...
+  const strippedFragment = path.replace(/#t=[\d.,]+$/i, '');
+  const versionMatch = strippedFragment.match(/[?&]v=([a-zA-Z0-9_-]+)/);
+  const versionQuery = versionMatch ? `?v=${versionMatch[1]}` : '';
+  path = strippedFragment.split('?')[0];
 
   // Strip Hugging Face dataset base URL if present
   path = path.replace(/^https?:\/\/huggingface\.co\/datasets\/[^/]+\/[^/]+\/(?:resolve|raw|tree)\/main\//i, '');
@@ -293,10 +296,10 @@ export function getRawMediaUrl(relativePath?: string | null): string {
   // Files containing '#' in their name are routed directly to Hugging Face
   // because Cloudflare Worker pathname router truncates at '#'
   if (cleanPath.includes('#')) {
-    return `${HF_RESOLVE_BASE}/${encodedPath}`;
+    return `${HF_RESOLVE_BASE}/${encodedPath}${versionQuery}`;
   }
 
-  return `${MEDIA_CDN_BASE}/${encodedPath}`;
+  return `${MEDIA_CDN_BASE}/${encodedPath}${versionQuery}`;
 }
 
 export function getMediaUrl(relativePath?: string | null): string {

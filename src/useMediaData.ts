@@ -27,7 +27,7 @@ export const HF_BANDHOBI_TREE_API_URL =
 export const HF_REALTUBE_TREE_API_URL = HF_BANDHOBI_TREE_API_URL;
 export const HUGGINGFACE_CATALOG_URL = HF_RAW_MEDIA_JSON_URL;
 
-export const CACHE_STORAGE_KEY = 'stream_site_hf_catalog_cache_v6';
+export const CACHE_STORAGE_KEY = 'stream_site_hf_catalog_cache_v7';
 export const CACHE_TTL_MS = 60 * 1000; // 60 seconds TTL
 
 export interface HfTreeItem {
@@ -234,7 +234,9 @@ export function parseTreeToCatalog(
     }
 
     const parsedPath = parseMediaPath(path);
-    const itemObj = { name, path, url, lastCommit, date: itemDate };
+    const versionHash = lastCommit?.id ? lastCommit.id.slice(0, 8) : '';
+    const versionedUrl = versionHash ? `${url}?v=${versionHash}` : url;
+    const itemObj = { name, path, url: versionedUrl, lastCommit, date: itemDate };
 
     // ISOLATE BANDHOBI: Bandhobi media must NEVER be included in main Photographs, Shorts, or Video Clips
     const isBandhobi = path.toLowerCase().startsWith('bandhobiz/') || path.toLowerCase().startsWith('bandhobi/') || path.toLowerCase().startsWith('realtube/');
