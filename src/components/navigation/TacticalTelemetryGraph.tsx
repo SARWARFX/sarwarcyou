@@ -98,7 +98,11 @@ export const TacticalTelemetryGraph: React.FC<TacticalTelemetryGraphProps> = ({
     <aside
       aria-label="Daily screen time graph"
       onClick={!onSelectDay ? onClick : undefined}
-      className={`flex items-end ${isLarge ? 'gap-3 sm:gap-4.5' : 'gap-2.5 sm:gap-3.5'} select-none bg-transparent ${
+      className={`${
+        isLarge
+          ? 'w-full max-w-xl sm:max-w-2xl grid grid-cols-7 gap-1.5 sm:gap-2.5 items-end px-2'
+          : 'flex items-end gap-2.5 sm:gap-3.5'
+      } select-none bg-transparent ${
         onClick || onSelectDay ? 'cursor-pointer hover:opacity-95 transition-opacity' : ''
       } ${className}`}
       title={onClick || onSelectDay ? 'Click any day to inspect 24-hour diurnal phase breakdown' : undefined}
@@ -132,7 +136,7 @@ export const TacticalTelemetryGraph: React.FC<TacticalTelemetryGraphProps> = ({
           {/* Row containing: [Rotated 90° Anti-Clockwise Time (Left)] + [Solid Pillar Bar (Right)] */}
           <div
             className={`flex items-end gap-1 sm:gap-1.5 ${
-              isLarge ? 'h-[82px] sm:h-[92px]' : 'h-[62px] sm:h-[70px]'
+              isLarge ? 'h-[96px] sm:h-[115px] md:h-[128px]' : 'h-[62px] sm:h-[70px]'
             } relative`}
             style={{
               borderRadius: 0,
@@ -143,7 +147,7 @@ export const TacticalTelemetryGraph: React.FC<TacticalTelemetryGraphProps> = ({
             {/* Rotated time text on the left side of the bar */}
             <div
               className={`${
-                isLarge ? 'w-4 sm:w-5 h-[82px] sm:h-[92px]' : 'w-3.5 sm:w-4 h-[62px] sm:h-[70px]'
+                isLarge ? 'w-4 sm:w-5 h-[96px] sm:h-[115px] md:h-[128px]' : 'w-3.5 sm:w-4 h-[62px] sm:h-[70px]'
               } flex items-center justify-center relative pointer-events-none`}
               style={{
                 borderRadius: 0,
@@ -182,7 +186,7 @@ export const TacticalTelemetryGraph: React.FC<TacticalTelemetryGraphProps> = ({
             {/* Solid vertical pillar bar on the right side of the text */}
             <div
               className={`${
-                isLarge ? 'w-3 sm:w-3.5 h-[82px] sm:h-[92px]' : 'w-2.5 sm:w-[11px] h-[62px] sm:h-[70px]'
+                isLarge ? 'w-3 sm:w-3.5 h-[96px] sm:h-[115px] md:h-[128px]' : 'w-2.5 sm:w-[11px] h-[62px] sm:h-[70px]'
               } bg-white/[0.05] flex items-end relative overflow-hidden`}
               style={{
                 borderRadius: 0,
