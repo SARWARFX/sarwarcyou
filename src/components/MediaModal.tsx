@@ -17,7 +17,7 @@ import { sanitizeMediaTitle } from '../utils/titleSanitizer';
 import { unlockOrientation } from '../utils/orientationManager';
 import { useBackButton } from '../utils/backButtonManager';
 import { hapticMedium, hapticLight } from '../utils/hapticsManager';
-import { getMediaShortId, updateBrowserUrl } from '../utils/urlRouter';
+import { getMediaPageUrl, updateBrowserUrl } from '../utils/urlRouter';
 import { addCachedMediaItem } from '../utils/cachedMediaManager';
 import {
   LaserCloseIcon,
@@ -169,7 +169,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({
       rotationRef.current = 0;
       if (items[next]) {
         addCachedMediaItem(items[next]);
-        updateBrowserUrl('/photographs/' + getMediaShortId(items[next]), true);
+        updateBrowserUrl(getMediaPageUrl(items[next], 'photographs'), true);
       }
     }
   }, [items, activeIdx, _onIndexChange, resetZoom]);
@@ -185,7 +185,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({
       rotationRef.current = 0;
       if (items[prev]) {
         addCachedMediaItem(items[prev]);
-        updateBrowserUrl('/photographs/' + getMediaShortId(items[prev]), true);
+        updateBrowserUrl(getMediaPageUrl(items[prev], 'photographs'), true);
       }
     }
   }, [items, activeIdx, _onIndexChange, resetZoom]);
@@ -233,7 +233,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({
   // Keep browser address bar in sync with active photograph
   useEffect(() => {
     if (isOpen && currentItem) {
-      updateBrowserUrl('/photographs/' + getMediaShortId(currentItem), true);
+      updateBrowserUrl(getMediaPageUrl(currentItem, 'photographs'), true);
     }
   }, [isOpen, activeIdx, currentItem]);
 

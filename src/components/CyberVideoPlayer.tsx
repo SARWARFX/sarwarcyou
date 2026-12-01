@@ -20,7 +20,7 @@ import { lockToLandscape, unlockOrientation } from '../utils/orientationManager'
 import { useBackButton } from '../utils/backButtonManager';
 import { hapticLight, hapticWarning } from '../utils/hapticsManager';
 import { getGlobalAudioMuted } from '../utils/audioMuteManager';
-import { getMediaShortId, updateBrowserUrl } from '../utils/urlRouter';
+import { getMediaPageUrl, updateBrowserUrl } from '../utils/urlRouter';
 import { acquirePlayerWakeLock, releasePlayerWakeLock } from '../utils/keepAwakeManager';
 import {
   subscribeBatteryState,
@@ -190,10 +190,7 @@ export const CyberVideoPlayer: React.FC<CyberVideoPlayerProps> = ({
   // Synchronize browser URL to active video
   useEffect(() => {
     if (!isOpen || !item) return;
-    const shortId = getMediaShortId(item);
-    if (shortId) {
-      updateBrowserUrl('/clips/' + shortId, true);
-    }
+    updateBrowserUrl(getMediaPageUrl(item, 'clips'), true);
   }, [isOpen, item]);
 
   // Picture-in-Picture State

@@ -8,7 +8,7 @@ import { useLockBodyScroll } from '../hooks/useLockBodyScroll';
 
 import { useBackButton } from '../utils/backButtonManager';
 import { hapticLight, hapticMedium } from '../utils/hapticsManager';
-import { getMediaShortId, updateBrowserUrl } from '../utils/urlRouter';
+import { getMediaPageUrl, updateBrowserUrl } from '../utils/urlRouter';
 import {
   LaserCloseIcon,
   LaserPrevIcon,
@@ -226,7 +226,7 @@ export const ShortsFeedModal: React.FC<ShortsFeedModalProps> = ({
     setDuration(targetVideo && targetVideo.duration && !isNaN(targetVideo.duration) && targetVideo.duration > 0 ? targetVideo.duration : 0);
     onIndexChange?.(targetIdx);
     if (shorts[targetIdx]) {
-      updateBrowserUrl('/shorts/' + getMediaShortId(shorts[targetIdx]), true);
+      updateBrowserUrl(getMediaPageUrl(shorts[targetIdx], 'shorts'), true);
     }
     if (!isDesktop && containerRef.current) {
       slideRefs.current[targetIdx]?.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'start' });
@@ -618,7 +618,7 @@ export const ShortsFeedModal: React.FC<ShortsFeedModalProps> = ({
     const targetIdx = Math.max(0, Math.min(initialIndex || 0, shorts.length - 1));
     setActiveIndex(targetIdx);
     if (shorts[targetIdx]) {
-      updateBrowserUrl('/shorts/' + getMediaShortId(shorts[targetIdx]), true);
+      updateBrowserUrl(getMediaPageUrl(shorts[targetIdx], 'shorts'), true);
     }
 
     if (!isDesktop && containerRef.current) {
@@ -665,7 +665,7 @@ export const ShortsFeedModal: React.FC<ShortsFeedModalProps> = ({
               setIsPlaying(true);
               onIndexChange?.(idx);
               if (shorts[idx]) {
-                updateBrowserUrl('/shorts/' + getMediaShortId(shorts[idx]), true);
+                updateBrowserUrl(getMediaPageUrl(shorts[idx], 'shorts'), true);
               }
               videoRefs.current.forEach((v, i) => {
                 if (!v) return;

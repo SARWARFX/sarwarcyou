@@ -47,7 +47,7 @@ import {
   findMatchingFolder,
   getAlbumSlug,
   searchCatalogRecursively,
-  getMediaShortId,
+  getMediaPageUrl,
   updateBrowserUrl,
 } from './utils/urlRouter';
 import { isPhotoExtension } from './utils/mediaTypeDetector';
@@ -58,7 +58,6 @@ function buildHomeUrl(): string {
 
 function buildMediaUrl(item: StageMediaItem, albumContext?: string): string {
   if (typeof window === 'undefined') return '/';
-  const shortId = getMediaShortId(item);
   const isPhoto = item.type === 'image' || isPhotoExtension(item.path || item.url || item.name || '');
   const isShort =
     item.mediaType === 'short' ||
@@ -66,9 +65,8 @@ function buildMediaUrl(item: StageMediaItem, albumContext?: string): string {
     item.url?.toLowerCase().includes('short') ||
     (typeof albumContext === 'string' && albumContext.toLowerCase().includes('short'));
 
-  if (isPhoto) return `/photographs/${shortId}`;
-  if (isShort) return `/shorts/${shortId}`;
-  return `/clips/${shortId}`;
+  const fallbackTab = isPhoto ? 'photographs' : isShort ? 'shorts' : 'clips';
+  return getMediaPageUrl(item, fallbackTab);
 }
 
 function buildAlbumUrl(albumNameOrSlug: string): string {

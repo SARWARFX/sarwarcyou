@@ -713,23 +713,7 @@ export function syncUrlState(options?: SyncUrlStateOptions): void {
 
   if (options?.mediaItem) {
     const item = options.mediaItem;
-    const shortId = getMediaShortId(item);
-    const isPhoto = item.type === 'image' || isPhotoExtension(item.path || item.url || item.name || '');
-    const isShort =
-      item.mediaType === 'short' ||
-      item.path?.toLowerCase().includes('short') ||
-      item.url?.toLowerCase().includes('short') ||
-      (typeof options.album === 'string' && options.album.toLowerCase().includes('short'));
-
-    if (isPhoto) {
-      updateBrowserUrl('/photographs/' + shortId, options.replace ?? true);
-      return;
-    }
-    if (isShort) {
-      updateBrowserUrl('/shorts/' + shortId, options.replace ?? true);
-      return;
-    }
-    updateBrowserUrl('/clips/' + shortId, options.replace ?? true);
+    updateBrowserUrl(getMediaPageUrl(item), options.replace ?? true);
     return;
   }
 
@@ -1225,7 +1209,7 @@ export function getMediaShortId(
 }
 
 /**
- * Finds a media item in a catalog by its 4-character short ID or fallback ID
+ * Finds a media item in a catalog by its HF filename, 4-character short ID, or fallback ID
  */
 export function findMediaByShortId(
   items: StageMediaItem[],
@@ -1233,7 +1217,39 @@ export function findMediaByShortId(
 ): { item: StageMediaItem; index: number } | null {
   if (!shortId || !items || items.length === 0) return null;
   const target = shortId.trim();
+  let decodedTarget = target;
+  try {
+    decodedTarget = decodeURIComponent(target);
+  } catch {
+    /* keep raw */
+  }
+  const lowerDecoded = decodedTarget.toLowerCase();
 
+  // 1. Exact HF filename / name / slug match (domain/tab/page/HF-file-name)
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    if (!item) continue;
+    const pathFile = (item.path || '').split('/').pop()?.split('?')[0]?.split('#')[0] || '';
+    const urlRaw = (item.url || '').split('/').pop()?.split('?')[0]?.split('#')[0] || '';
+    let urlFile = urlRaw;
+    try {
+      urlFile = decodeURIComponent(urlRaw);
+    } catch {
+      /* keep raw */
+    }
+    if (
+      item.id === target ||
+      item.name === decodedTarget ||
+      item.name?.toLowerCase() === lowerDecoded ||
+      pathFile.toLowerCase() === lowerDecoded ||
+      urlFile.toLowerCase() === lowerDecoded ||
+      getMediaSlug(item).toLowerCase() === target.toLowerCase()
+    ) {
+      return { item, index: i };
+    }
+  }
+
+  // 2. Fallback: Legacy 4-character short ID match
   for (let i = 0; i < items.length; i++) {
     const item = items[i];
     if (!item) continue;
@@ -1243,16 +1259,73 @@ export function findMediaByShortId(
     }
   }
 
-  // Fallback: Check direct item.id, item.name, or slug match in case legacy link was used
-  for (let i = 0; i < items.length; i++) {
-    const item = items[i];
-    if (!item) continue;
-    if (item.id === target || item.name === target || getMediaSlug(item) === target) {
-      return { item, index: i };
-    }
+  return null;
+}
+
+/**
+ * Builds canonical `/tab/page/HF-file-name` URL for any media item.
+ * Examples:
+ * - Photographs/2027/Ca.PNG -> /photographs/2027/Ca.PNG
+ * - Video Clips/Favorite/asha8.mp4 -> /clips/favorite/asha8.mp4
+ * - Shorts/2027/Jacqueline .mp4 -> /shorts/2027/Jacqueline%20.mp4
+ * - bandhobiz/Photographs/Eva 2025 (6).jpg -> /bandhobiz/photographs/Eva%202025%20(6).jpg
+ */
+export function getMediaPageUrl(
+  item: StageMediaItem,
+  fallbackTab?: 'photographs' | 'clips' | 'shorts' | 'bandhobiz' | 'cached',
+  fallbackPage?: string
+): string {
+  const rawCandidate = (item.path || item.url || item.id || item.name || '').split('?')[0].split('#')[0].trim();
+  let cleanPath = rawCandidate
+    .replace(/^https?:\/\/huggingface\.co\/datasets\/[^/]+\/[^/]+\/(?:resolve|raw|tree)\/main\//i, '')
+    .replace(/^https?:\/\/(?:media-proxy\.msnfx9\.workers\.dev|media\.sarwar\.cyou)\//i, '')
+    .replace(/^https?:\/\/[^/]+\/media\//i, '')
+    .replace(/^\/+/, '');
+
+  try {
+    cleanPath = decodeURIComponent(cleanPath);
+  } catch {
+    /* keep raw */
   }
 
-  return null;
+  const parts = cleanPath.split('/').filter(Boolean);
+  const fileName = parts[parts.length - 1] || item.name || item.id || 'item';
+  const encodedFile = encodeURIComponent(fileName);
+
+  const rootLower = (parts[0] || '').toLowerCase();
+  const subLower = (parts.length >= 3 ? parts[1] : '').toLowerCase();
+
+  let tab = fallbackTab || 'clips';
+  let page = (fallbackPage || 'featured').toLowerCase();
+
+  if (rootLower === 'bandhobiz' || rootLower === 'bandhobi') {
+    tab = 'bandhobiz';
+    if (subLower === 'photographs' || subLower === 'photos') page = 'photographs';
+    else if (subLower === 'shorts') page = 'shorts';
+    else if (subLower === 'video clips' || subLower === 'videoclips' || subLower === 'clips') page = 'videoclips';
+    else {
+      const isPhoto = item.type === 'image' || isPhotoExtension(fileName);
+      page = isPhoto ? 'photographs' : item.mediaType === 'short' ? 'shorts' : 'videoclips';
+    }
+  } else if (rootLower === 'photographs' || rootLower === 'photos' || rootLower === 'images') {
+    tab = 'photographs';
+    page = subLower || page;
+  } else if (rootLower === 'video clips' || rootLower === 'clips' || rootLower === 'videos') {
+    tab = 'clips';
+    page = subLower || page;
+  } else if (rootLower === 'shorts') {
+    tab = 'shorts';
+    page = subLower || page;
+  } else if (!fallbackTab) {
+    const isPhoto = item.type === 'image' || isPhotoExtension(fileName);
+    const isShort =
+      item.mediaType === 'short' ||
+      cleanPath.toLowerCase().includes('short');
+    tab = isPhoto ? 'photographs' : isShort ? 'shorts' : 'clips';
+  }
+
+  const pageSlug = page.replace(/\s+/g, '-');
+  return `/${tab}/${pageSlug}/${encodedFile}`;
 }
 
 export type AppTabRoute = 'HOME' | 'TRAILER' | 'SHORTS' | 'CLIPS' | 'PHOTOGRAPHY' | 'BANDHOBI' | 'TELEMETRY';
@@ -1383,7 +1456,11 @@ export function parseAppPathname(pathname?: string): ParsedAppRoute {
       const resolvedSub = resolveSubfolderSlug(tab, segments[1]);
       if (resolvedSub) {
         subfolder = resolvedSub;
-        shortId = segments[2];
+        try {
+          shortId = decodeURIComponent(segments[2]);
+        } catch {
+          shortId = segments[2];
+        }
       } else {
         isNotFound = true;
       }
