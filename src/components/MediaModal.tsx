@@ -938,6 +938,12 @@ export const MediaModal: React.FC<MediaModalProps> = ({
                 bottom: `${Math.min(100, Math.max(0, ((scale - 1) / 3.5) * 100))}%`,
               }}
             >
+              <span
+                className="absolute right-full mr-2.5 text-[11px] sm:text-xs font-bold tracking-wider text-white whitespace-nowrap select-none pointer-events-none"
+                style={{ textShadow: '0 1px 6px rgba(0, 0, 0, 0.95)' }}
+              >
+                {Math.round(scale * 100)}%
+              </span>
               <div
                 className="w-3.5 h-3.5 bg-white border-0 shadow-[0_0_10px_rgba(255,255,255,0.95)]"
                 style={{ borderRadius: 0, outline: 'none' }}
