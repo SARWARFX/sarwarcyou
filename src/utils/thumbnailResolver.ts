@@ -42,12 +42,14 @@ export function extractHfRelativePath(urlOrPath: string): string {
   // If full Hugging Face resolve URL or media edge proxy URL:
   if (clean.includes('/resolve/main/')) {
     clean = clean.split('/resolve/main/')[1] || clean;
+  } else if (clean.includes('media-proxy.msnfx9.workers.dev/')) {
+    clean = clean.split('media-proxy.msnfx9.workers.dev/')[1] || clean;
   } else if (clean.includes('media.sarwar.cyou/')) {
     clean = clean.split('media.sarwar.cyou/')[1] || clean;
   } else if (clean.startsWith('http://') || clean.startsWith('https://')) {
     try {
       const parsed = new URL(clean);
-      if (parsed.hostname === 'media.sarwar.cyou') {
+      if (parsed.hostname === 'media-proxy.msnfx9.workers.dev' || parsed.hostname === 'media.sarwar.cyou') {
         clean = parsed.pathname.replace(/^\/+/, '');
       } else {
         const parts = parsed.pathname.split('/resolve/main/');
@@ -188,7 +190,7 @@ export function resolveStaticVideoThumbnail(
     folderHint = itemObj.parentAlbum || itemObj.category || '';
     const poster = itemObj.thumbnail || itemObj.posterUrl || itemObj.poster || itemObj.thumbnails?.[0];
     if (poster && !isVideoExtension(poster)) {
-      if (/^https?:\/\//i.test(poster) && !poster.includes('media.sarwar.cyou') && !poster.includes('huggingface.co')) {
+      if (/^https?:\/\//i.test(poster) && !poster.includes('media-proxy.msnfx9.workers.dev') && !poster.includes('media.sarwar.cyou') && !poster.includes('huggingface.co')) {
         return poster;
       }
       if (/^(?:Thumbnails|Photographs|Images)\//i.test(poster)) {
@@ -205,7 +207,7 @@ export function resolveStaticVideoThumbnail(
   if (!raw) return '';
 
   // If raw is an external URL, return directly
-  if (/^https?:\/\//i.test(raw) && !raw.includes('media.sarwar.cyou') && !raw.includes('huggingface.co')) {
+  if (/^https?:\/\//i.test(raw) && !raw.includes('media-proxy.msnfx9.workers.dev') && !raw.includes('media.sarwar.cyou') && !raw.includes('huggingface.co')) {
     return raw;
   }
 

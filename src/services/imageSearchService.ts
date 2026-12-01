@@ -8,7 +8,7 @@ import type { StageMediaItem } from '../types';
  */
 
 const CLOUDFLARE_SEARCH_WORKERS = [
-  'https://search.sarwar.cyou',
+  'https://search.msnfx9.workers.dev',
   'https://searchbox.msnfx9.workers.dev',
 ];
 

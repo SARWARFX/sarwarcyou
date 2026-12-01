@@ -1,10 +1,7 @@
 /**
  * downloadMedia.ts
  * Robust client-side download helper for Hugging Face CDN media and local assets.
- * Implements 1-Click direct downloads with automated vault filename prefix conventions:
- *   - Videos: `sarwarcyou_sarwar.cyou_clip_[OriginalName]`
- *   - Shorts: `sarwarcyou_sarwar.cyou_short_[OriginalName]`
- *   - Photos: `sarwarcyou_sarwar.cyou_photo_[OriginalName]`
+ * Uses the actual HF directory filename followed by `_streaming-site.pages.dev`.
  */
 
 import { safeEncodeUrl, isVideoExtension } from './mediaTypeDetector';
@@ -31,10 +28,7 @@ export function sanitiseFilename(raw: string): string {
 }
 
 /**
- * Formats media titles into the Style 3 Cyber Vault filename convention:
- * - Videos: `sarwarcyou_sarwar.cyou_clip_[OriginalName]`
- * - Shorts: `sarwarcyou_sarwar.cyou_short_[OriginalName]`
- * - Photos: `sarwarcyou_sarwar.cyou_photo_[OriginalName]`
+ * Formats media filenames into `[ActualHFName]_streaming-site.pages.dev.[ext]` convention.
  */
 export function formatVaultFilename(
   rawTitle?: string,
@@ -45,8 +39,9 @@ export function formatVaultFilename(
   base = base.split('?')[0].split('#')[0];
   base = base.split('/').pop() || base;
 
-  // Strip known extensions
+  // Strip known extensions and any already-appended suffix
   base = base.replace(/\.(mp4|webm|mov|mkv|avi|m4v|3gp|flv|jpg|jpeg|png|webp|avif|gif)$/i, '');
+  base = base.replace(/_streaming-site\.pages\.dev$/i, '');
 
   try {
     base = decodeURIComponent(base);
@@ -60,7 +55,7 @@ export function formatVaultFilename(
   base = base.replace(/_+/g, '_').replace(/^_|_$/g, '') || mediaType;
 
   const cleanExt = (ext.replace(/^\./, '') || (mediaType === 'photo' ? 'jpg' : 'mp4')).toLowerCase();
-  return `sarwarcyou_sarwar.cyou_${mediaType}_${base}.${cleanExt}`;
+  return `${base}_streaming-site.pages.dev.${cleanExt}`;
 }
 
 // Backwards-compatible alias for existing callers
@@ -92,7 +87,7 @@ export function inferMime(url: string): { mime: string; ext: string } {
 
 /**
  * Intercepts video/shorts download actions and fetches the asset as a Blob to enforce
- * the target filename (sarwarcyou_sarwar.cyou_clip_... or sarwarcyou_sarwar.cyou_short_...)
+ * the target filename (`[ActualHFName]_streaming-site.pages.dev.[ext]`)
  * across modern browsers, bypassing native cross-origin <a download> restrictions.
  */
 export async function downloadBrandedVideo(
@@ -104,7 +99,8 @@ export async function downloadBrandedVideo(
   const safeUrl = safeEncodeUrl(proxyUrl.replace(/^http:\/\//i, 'https://'));
   const { ext } = inferMime(safeUrl);
   const videoExt = ext || 'mp4';
-  const filename = formatVaultFilename(videoTitle || safeUrl, mediaType, videoExt);
+  const hfSourceName = !safeUrl.startsWith('blob:') && !safeUrl.startsWith('data:') ? safeUrl : videoTitle;
+  const filename = formatVaultFilename(hfSourceName || videoTitle || safeUrl, mediaType, videoExt);
 
   try {
     const response = await fetch(safeUrl, { mode: 'cors', credentials: 'omit' });
@@ -176,7 +172,8 @@ export async function downloadMedia(
   }
 
   const isImage = mime.startsWith('image/') && mime !== 'image/svg+xml' && mime !== 'image/gif';
-  const targetPhotoFilename = formatPhotoDownloadFilename(rawName || safeUrl, ext || 'jpg');
+  const hfSourceName = !safeUrl.startsWith('blob:') && !safeUrl.startsWith('data:') ? safeUrl : rawName;
+  const targetPhotoFilename = formatPhotoDownloadFilename(hfSourceName || rawName || safeUrl, ext || 'jpg');
 
   if (isImage) {
     try {

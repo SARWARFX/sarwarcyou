@@ -220,8 +220,11 @@ export function encodeMediaPathSegments(path: string): string {
 /**
  * Global Edge Proxy origin for SARWARCYOU Media Vault (Cloudflare Worker).
  */
-export const MEDIA_CDN_BASE = 'https://media.sarwar.cyou';
-export const HF_RESOLVE_BASE = 'https://huggingface.co/datasets/SARWARFX/stream-vault/resolve/main';
+export const MEDIA_CDN_BASE = 'https://media-proxy.msnfx9.workers.dev';
+export const HF_RESOLVE_BASE = 'https://huggingface.co/datasets/SARWARFX/stream-directory/resolve/main';
+
+const isMediaProxyHost = (url: string): boolean =>
+  url.includes('media-proxy.msnfx9.workers.dev') || url.includes('media.sarwar.cyou');
 
 /**
  * Universal media URL builder: routes all repository videos, photos, and generated thumbnails
@@ -258,7 +261,7 @@ export function getRawMediaUrl(relativePath?: string | null): string {
   }
 
   // If external non-Hugging Face host (e.g. Google Drive, Flickr, Wikimedia, web images)
-  if (/^https?:\/\//i.test(path) && !path.includes('huggingface.co') && !path.includes('media.sarwar.cyou')) {
+  if (/^https?:\/\//i.test(path) && !path.includes('huggingface.co') && !isMediaProxyHost(path)) {
     return path.replace(/#t=[\d.,]+$/i, '');
   }
 
@@ -267,8 +270,8 @@ export function getRawMediaUrl(relativePath?: string | null): string {
 
   // Strip Hugging Face dataset base URL if present
   path = path.replace(/^https?:\/\/huggingface\.co\/datasets\/[^/]+\/[^/]+\/(?:resolve|raw|tree)\/main\//i, '');
-  // Strip media.sarwar.cyou base URL if already prefixed
-  path = path.replace(/^https?:\/\/media\.sarwar\.cyou\//i, '');
+  // Strip media proxy base URL if already prefixed
+  path = path.replace(/^https?:\/\/(?:media-proxy\.msnfx9\.workers\.dev|media\.sarwar\.cyou)\//i, '');
 
   const normalized = normalizeRepoPath(path);
   const cleanPath = deduplicatePathSegments(normalized.replace(/^\/+/, ''));
@@ -320,12 +323,12 @@ export function getDirectHfVideoUrl(
 
   let path = raw.replace(/#t=[\d.,]+$/i, '').split('?')[0].trim();
   if (path.startsWith('blob:') || path.startsWith('data:')) return path;
-  if (/^https?:\/\//i.test(path) && !path.includes('huggingface.co') && !path.includes('media.sarwar.cyou')) {
+  if (/^https?:\/\//i.test(path) && !path.includes('huggingface.co') && !isMediaProxyHost(path)) {
     return path;
   }
 
   path = path.replace(/^https?:\/\/huggingface\.co\/datasets\/[^/]+\/[^/]+\/(?:resolve|raw|tree)\/main\//i, '');
-  path = path.replace(/^https?:\/\/media\.sarwar\.cyou\//i, '');
+  path = path.replace(/^https?:\/\/(?:media-proxy\.msnfx9\.workers\.dev|media\.sarwar\.cyou)\//i, '');
 
   const normalized = normalizeRepoPath(path);
   const cleanPath = normalized.replace(/^\/+/, '');
@@ -366,7 +369,7 @@ export function getDirectImageUrl(
   }
 
   // Standard external HTTP/HTTPS images that are NOT on Hugging Face / media CDN
-  if (/^https?:\/\//i.test(target) && !target.includes('huggingface.co') && !target.includes('media.sarwar.cyou')) {
+  if (/^https?:\/\//i.test(target) && !target.includes('huggingface.co') && !isMediaProxyHost(target)) {
     const rawThumb = ensureHttps(target);
     return ensureHttps(rawThumb).replace(/\/u\/\d+\/d\//, '/d/').replace(/=w\d+/, '');
   }
@@ -402,7 +405,7 @@ export function getThumbnailUrl(
     if (explicitPoster && !isVideoExtension(explicitPoster)) {
       if (
         /^https?:\/\//i.test(explicitPoster) &&
-        !explicitPoster.includes('media.sarwar.cyou') &&
+        !isMediaProxyHost(explicitPoster) &&
         !explicitPoster.includes('huggingface.co')
       ) {
         return explicitPoster;
@@ -429,6 +432,8 @@ export function getThumbnailUrl(
   // Strip Hugging Face dataset base URL if present
   if (clean.includes('/resolve/main/')) {
     clean = clean.split('/resolve/main/')[1] || clean;
+  } else if (clean.includes('media-proxy.msnfx9.workers.dev/')) {
+    clean = clean.split('media-proxy.msnfx9.workers.dev/')[1] || clean;
   } else if (clean.includes('media.sarwar.cyou/')) {
     clean = clean.split('media.sarwar.cyou/')[1] || clean;
   }

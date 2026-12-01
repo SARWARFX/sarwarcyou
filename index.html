@@ -2,19 +2,6 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <!-- SPA redirect decode for GitHub Pages -->
-    <script type="text/javascript">
-      (function(l) {
-        if (l.search[1] === '/' ) {
-          var decoded = l.search.slice(1).split('&').map(function(s) { 
-            return s.replace(/~and~/g, '&');
-          }).join('?');
-          window.history.replaceState(null, null,
-              l.pathname.slice(0, -1) + decoded + l.hash
-          );
-        }
-      }(window.location));
-    </script>
     <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests" />
     <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.json" />
@@ -22,8 +9,8 @@
     <meta name="theme-color" content="#030305" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Sarwar C You" />
-    <meta name="application-name" content="Sarwar C You" />
+    <meta name="apple-mobile-web-app-title" content="Streaming Site" />
+    <meta name="application-name" content="Streaming Site" />
     <meta name="mobile-web-app-capable" content="yes" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
@@ -31,7 +18,7 @@
     <link rel="apple-touch-icon" sizes="512x512" href="/icon-512.png" />
 
     <!-- Robots: No Indexing -->
-    <title>Sarwar C You</title>
+    <title>Streaming Site</title>
     <meta name="description" content="Dynamic Visual Media Archive // Curated Cinematic Streams, Shorts &amp; High-Resolution Photographs" />
     <meta name="robots" content="noindex, nofollow" />
 
@@ -74,9 +61,9 @@
     </svg>
     <script>
       window.BRAND_CONFIG = {
-        name: 'SARWARCYOU',
-        logoSrc: '/SARWARCYOU.svg',
-        sourceUrl: 'https://www.sarwar.cyou/'
+        name: 'STREAMING-SITE',
+        logoSrc: '/favicon.svg',
+        sourceUrl: window.location.origin + '/'
       };
     </script>
 

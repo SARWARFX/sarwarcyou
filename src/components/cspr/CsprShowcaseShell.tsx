@@ -5,7 +5,6 @@ import { CuratedHomeShowcase } from './CuratedHomeShowcase';
 import { SubfolderArchiveView } from './SubfolderArchiveView';
 import { MIDNIGHT_OBSIDIAN_THEME } from '../gate/themeManager';
 import { CinematicBackdropCanvas } from '../gate/CinematicBackdropCanvas';
-import { HeaderBrandLogo } from '../updater/HeaderBrandLogo';
 
 export interface CsprShowcaseShellProps {
   items: StageMediaItem[];
@@ -55,9 +54,11 @@ export const CsprShowcaseShell: React.FC<CsprShowcaseShellProps> = ({
 
       {/* 2. Top Header Bar */}
       <header className="fixed top-0 left-0 right-0 z-30 h-14 md:h-16 bg-black/60 backdrop-blur-xl border-b border-white/5 flex items-center justify-between px-4 sm:px-6 md:px-10 shadow-lg">
-        {/* Left: SARWAR.CYOU Signature Logo */}
+        {/* Left: Generic Stream Indicator */}
         <div className="flex items-center gap-3 select-none">
-          <HeaderBrandLogo variant="cspr" trackingClass="tracking-[0.22em]" />
+          <span className="text-xs font-mono tracking-[0.22em] text-white/80 uppercase">
+            streaming-site.pages.dev
+          </span>
         </div>
 
         {/* Right: Clean Ambient Status Stamp */}

@@ -49,7 +49,7 @@ jobs:
               raise ValueError("HF_TOKEN secret is required for Hugging Face Dataset operations!")
 
           api = HfApi(token=hf_token)
-          REPO_ID = "SARWARFX/stream-vault"
+          REPO_ID = "SARWARFX/stream-directory"
           REPO_TYPE = "dataset"
           LOCAL_THUMB_DIR = "./temp_thumbnails"
           os.makedirs(LOCAL_THUMB_DIR, exist_ok=True)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Server-side file reorganization script for Hugging Face dataset SARWARFX/stream-vault.
+Server-side file reorganization script for Hugging Face dataset SARWARFX/stream-directory.
 
 Performs atomic server-side moves via CommitOperationCopy and CommitOperationDelete:
 1. Under "Images/Bandhobis/":
@@ -15,7 +15,7 @@ import os
 import sys
 from huggingface_hub import HfApi, CommitOperationCopy, CommitOperationDelete, get_token
 
-REPO_ID = "SARWARFX/stream-vault"
+REPO_ID = "SARWARFX/stream-directory"
 REPO_TYPE = "dataset"
 
 def run_reorganization(token: str | None = None, dry_run: bool = False):

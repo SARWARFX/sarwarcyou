@@ -18,7 +18,6 @@ import { unlockOrientation } from '../utils/orientationManager';
 import { useBackButton } from '../utils/backButtonManager';
 import { hapticMedium, hapticLight } from '../utils/hapticsManager';
 import { getMediaShortId, updateBrowserUrl } from '../utils/urlRouter';
-import { HeaderBrandLogo } from './updater/HeaderBrandLogo';
 import { addCachedMediaItem } from '../utils/cachedMediaManager';
 import {
   LaserCloseIcon,
@@ -859,21 +858,6 @@ export const MediaModal: React.FC<MediaModalProps> = ({
         }
       }}
     >
-      {/* Brand Watermark Logo on Bottom-Right: click opens navigation dock on any screen */}
-      <div
-        onClick={(e) => {
-          e.stopPropagation();
-          hapticMedium();
-          window.dispatchEvent(new CustomEvent('streamvault_open_dock'));
-        }}
-        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex items-center select-none cursor-pointer transition-all duration-300 ease-out opacity-80 hover:opacity-100 hover:scale-105 pointer-events-auto"
-        title="Open Navigation Dock"
-      >
-        <div className="flex items-center">
-          <HeaderBrandLogo trackingClass="tracking-[0.2em]" />
-        </div>
-      </div>
-
       {/* Vertical Zoom Bar (Clean +/- with slider on the bar, following control tray) */}
       <div
         onPointerDown={(e) => e.stopPropagation()}

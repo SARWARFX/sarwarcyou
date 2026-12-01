@@ -19,7 +19,6 @@ const CsprShowcaseShell = lazy(() => import('./components/cspr/CsprShowcaseShell
 const AmbientWallpaper = lazy(() => import('./components/AmbientWallpaper').then(m => ({ default: m.AmbientWallpaper })));
 import { getActiveAccent, applyAccentToDom } from './utils/themeAccentManager';
 import { PlayerErrorBoundary } from './components/PlayerErrorBoundary';
-import { CyberSplash } from './components/CyberSplash';
 import { addCachedMediaItem } from './utils/cachedMediaManager';
 import { NetworkStatusDialog } from './components/common/NetworkStatusDialog';
 import { BatteryStatusDialog } from './components/common/BatteryStatusDialog';
@@ -656,8 +655,6 @@ function App() {
       className="relative w-full h-[100dvh] overflow-hidden select-none text-white bg-transparent"
       style={{ isolation: 'isolate' }}
     >
-      <CyberSplash />
-
       {/* Universal Animated Graphical Background (Entire Website) */}
       <CinematicBackdropCanvas isPaused={theaterState.isOpen} />
 

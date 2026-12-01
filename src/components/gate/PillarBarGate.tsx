@@ -16,7 +16,6 @@ import {
 import { MediaNotFoundDialog } from '../common/MediaNotFoundDialog';
 import { BufferedMediaGrid } from './BufferedMediaGrid';
 import { InitializingArchiveLoader } from './InitializingArchiveLoader';
-import { LaserSparkLogo } from '../brand/LaserSparkLogo';
 import { TacticalTelemetryGraph } from '../navigation/TacticalTelemetryGraph';
 import { HomepageSlidingShorts } from './HomepageSlidingShorts';
 import { HomepageCachedFeatured } from './HomepageCachedFeatured';
@@ -1285,23 +1284,10 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
         className="w-full flex justify-between items-start pt-5 sm:pt-7 pb-2 px-4 sm:px-10 shrink-0 z-30 bg-transparent gap-2 sm:gap-4"
         style={{ borderRadius: 0, outline: 'none', border: 'none' }}
       >
-        {/* Left: Logo (clicking acts as Home) + Search Bar beside it on Desktop */}
+        {/* Left: Search Bar (replaces Logo) + Offline Indicator */}
         <div className="flex flex-col gap-2.5 sm:gap-4 shrink-0 max-w-full">
           <div className="flex items-center gap-2 sm:gap-5 max-w-full">
-            <a
-              href="/"
-              onClick={(e) => {
-                e.preventDefault();
-                goToHome();
-              }}
-              className="inline-flex items-center cursor-pointer transition-opacity hover:opacity-85 bg-transparent p-0 no-underline shrink-0"
-              title="SARWAR.CYOU"
-              style={{ borderRadius: 0, outline: 'none', border: 'none' }}
-            >
-              <LaserSparkLogo width={isPortrait ? 175 : 240} height={isPortrait ? 24 : 33} interactive={false} />
-            </a>
-
-            {/* Universal Search Bar beside Logo for Any Screen */}
+            {/* Universal Search Bar in Top-Left Header */}
             <CyberSearchBar
               onSearch={handleWebImageSearch}
               onClear={handleClearSearch}

@@ -40,7 +40,7 @@ jobs:
               raise ValueError("HF_TOKEN secret is missing or empty!")
 
           api = HfApi(token=hf_token)
-          REPO_ID = "SARWARFX/stream-vault"
+          REPO_ID = "SARWARFX/stream-directory"
           MANIFEST_FILE = ".optimized_manifest.json"
           TEMP_OUTPUT_DIR = "./optimized_batch_output"
           BATCH_SIZE = 75

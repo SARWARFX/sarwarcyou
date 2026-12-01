@@ -3,31 +3,31 @@ import useSWR from 'swr';
 import type { HfMediaCatalog, HfMediaItem } from './types';
 import { FALLBACK_HF_CATALOG } from './data/fallbackData';
 
-export const HF_DATASET_ID = 'SARWARFX/stream-vault';
+export const HF_DATASET_ID = 'SARWARFX/stream-directory';
 export const HF_TREE_API_URL =
-  'https://huggingface.co/api/datasets/SARWARFX/stream-vault/tree/main?recursive=true';
+  'https://huggingface.co/api/datasets/SARWARFX/stream-directory/tree/main?recursive=true';
 export const HF_RAW_MEDIA_JSON_URL =
-  'https://huggingface.co/datasets/SARWARFX/stream-vault/resolve/main/media.json';
+  'https://huggingface.co/datasets/SARWARFX/stream-directory/resolve/main/media.json';
 export const HF_RESOLVE_BASE_URL =
-  'https://huggingface.co/datasets/SARWARFX/stream-vault/resolve/main/';
+  'https://huggingface.co/datasets/SARWARFX/stream-directory/resolve/main/';
 
 export const HF_COMMITS_API_URL =
-  'https://huggingface.co/api/datasets/SARWARFX/stream-vault/commits/main?limit=150';
+  'https://huggingface.co/api/datasets/SARWARFX/stream-directory/commits/main?limit=150';
 export const HF_OPTIMIZED_MANIFEST_URL =
-  'https://huggingface.co/datasets/SARWARFX/stream-vault/resolve/main/.optimized_manifest.json';
+  'https://huggingface.co/datasets/SARWARFX/stream-directory/resolve/main/.optimized_manifest.json';
 export const HF_CLIPS_TREE_API_URL =
-  'https://huggingface.co/api/datasets/SARWARFX/stream-vault/tree/main/Video%20Clips?recursive=true';
+  'https://huggingface.co/api/datasets/SARWARFX/stream-directory/tree/main/Video%20Clips?recursive=true';
 export const HF_IMAGES_TREE_API_URL =
-  'https://huggingface.co/api/datasets/SARWARFX/stream-vault/tree/main/Photographs?recursive=true';
+  'https://huggingface.co/api/datasets/SARWARFX/stream-directory/tree/main/Photographs?recursive=true';
 export const HF_SHORTS_TREE_API_URL =
-  'https://huggingface.co/api/datasets/SARWARFX/stream-vault/tree/main/Shorts?recursive=true';
+  'https://huggingface.co/api/datasets/SARWARFX/stream-directory/tree/main/Shorts?recursive=true';
 export const HF_BANDHOBI_TREE_API_URL =
-  'https://huggingface.co/api/datasets/SARWARFX/stream-vault/tree/main/bandhobiz?recursive=true';
+  'https://huggingface.co/api/datasets/SARWARFX/stream-directory/tree/main/bandhobiz?recursive=true';
 // Backwards-compatibility alias
 export const HF_REALTUBE_TREE_API_URL = HF_BANDHOBI_TREE_API_URL;
 export const HUGGINGFACE_CATALOG_URL = HF_RAW_MEDIA_JSON_URL;
 
-export const CACHE_STORAGE_KEY = 'sarwarcyou_hf_catalog_cache_v4';
+export const CACHE_STORAGE_KEY = 'stream_site_hf_catalog_cache_v4';
 export const CACHE_TTL_MS = 60 * 1000; // 60 seconds TTL
 
 export interface HfTreeItem {

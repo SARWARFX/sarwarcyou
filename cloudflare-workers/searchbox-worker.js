@@ -46,7 +46,7 @@ export default {
 
     const cleanQuery = rawQuery.replace(/[\r\n\t]/g, ' ').slice(0, 150);
     const cacheKey = new Request(
-      `https://cache.sarwar.cyou/search/${CACHE_VERSION}/${encodeURIComponent(cleanQuery.toLowerCase())}`,
+      `https://cache.search.workers.dev/search/${CACHE_VERSION}/${encodeURIComponent(cleanQuery.toLowerCase())}`,
       { method: 'GET' }
     );
     const cache = caches.default;

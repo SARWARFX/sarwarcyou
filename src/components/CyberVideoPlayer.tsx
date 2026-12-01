@@ -20,7 +20,6 @@ import { lockToLandscape, unlockOrientation } from '../utils/orientationManager'
 import { useBackButton } from '../utils/backButtonManager';
 import { hapticLight, hapticWarning } from '../utils/hapticsManager';
 import { getGlobalAudioMuted } from '../utils/audioMuteManager';
-import { HeaderBrandLogo } from './updater/HeaderBrandLogo';
 import { getMediaShortId, updateBrowserUrl } from '../utils/urlRouter';
 import { acquirePlayerWakeLock, releasePlayerWakeLock } from '../utils/keepAwakeManager';
 import {
@@ -1343,7 +1342,7 @@ export const CyberVideoPlayer: React.FC<CyberVideoPlayerProps> = ({
             </div>
             <div className="flex justify-between gap-4">
               <span className="text-white/50">STORAGE REPO:</span>
-              <span className="text-neutral-300 truncate max-w-[180px]">SARWARFX/stream-vault</span>
+              <span className="text-neutral-300 truncate max-w-[180px]">SARWARFX/stream-directory</span>
             </div>
             <div className="flex flex-col gap-0.5 pt-1 border-t border-white/10">
               <span className="text-white/50 text-[10px]">SOURCE URL:</span>
@@ -2118,23 +2117,6 @@ export const CyberVideoPlayer: React.FC<CyberVideoPlayerProps> = ({
             </button>
           )}
         </div>
-
-      {/* 6. Brand Watermark Logo on Bottom-Right: click opens navigation dock on any screen */}
-      <div
-        onClick={(e) => {
-          e.stopPropagation();
-          hapticLight();
-          window.dispatchEvent(new CustomEvent('streamvault_open_dock'));
-        }}
-        onMouseEnter={() => resetHudTimer()}
-        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex items-center select-none cursor-pointer transition-all duration-300 ease-out opacity-80 hover:opacity-100 hover:scale-105 pointer-events-auto"
-        title="Open Navigation Dock"
-      >
-        <div className="flex items-center">
-          <HeaderBrandLogo trackingClass="tracking-[0.2em]" />
-        </div>
-      </div>
-
 
       {/* 5. Slide-out Queue & Suggestions Drawer (Responsive Bottom Sheet on Mobile, Right Drawer on Desktop) */}
       {showSidebar && (

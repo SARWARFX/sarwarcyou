@@ -1,7 +1,7 @@
 import os
 from huggingface_hub import HfApi
 
-REPO_ID = "SARWARFX/stream-vault"
+REPO_ID = "SARWARFX/stream-directory"
 REPO_TYPE = "dataset"
 HF_TOKEN = os.environ.get("HF_TOKEN")
 
