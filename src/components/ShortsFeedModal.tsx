@@ -996,7 +996,7 @@ export const ShortsFeedModal: React.FC<ShortsFeedModalProps> = ({
             borderRadius: 0,
             outline: 'none',
           }}
-          className={`fixed right-3 bottom-20 z-50 flex flex-col items-center gap-2 p-1.5 bg-[rgba(5,7,12,0.92)] backdrop-blur-xl border border-white/[0.1] shadow-[0_12px_45px_rgba(0,0,0,0.85)] pointer-events-auto transition-all duration-300 select-none overflow-hidden ${
+          className={`fixed right-3 bottom-20 z-50 flex flex-col items-center gap-2 p-1.5 bg-black/45 backdrop-blur-md border-0 outline-none shadow-[0_12px_45px_rgba(0,0,0,0.45)] pointer-events-auto transition-all duration-300 select-none overflow-hidden ${
             isTrayVisible ? 'opacity-100 translate-x-0 pointer-events-auto' : 'opacity-0 translate-x-5 pointer-events-none'
           }`}
         >
@@ -1120,7 +1120,7 @@ export const ShortsFeedModal: React.FC<ShortsFeedModalProps> = ({
             borderRadius: 0,
             outline: 'none',
           }}
-          className={`fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-50 flex items-center gap-2 sm:gap-2.5 p-1.5 sm:p-2 bg-[rgba(5,7,12,0.92)] backdrop-blur-xl border border-white/[0.1] shadow-[0_12px_45px_rgba(0,0,0,0.85)] pointer-events-auto transition-all duration-300 max-w-[calc(100vw-2rem)] overflow-hidden select-none ${
+          className={`fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-50 flex items-center gap-2 sm:gap-2.5 p-1.5 sm:p-2 bg-black/45 backdrop-blur-md border-0 outline-none shadow-[0_12px_45px_rgba(0,0,0,0.45)] pointer-events-auto transition-all duration-300 max-w-[calc(100vw-2rem)] overflow-hidden select-none ${
             isTrayVisible ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-4 pointer-events-none'
           }`}
         >
