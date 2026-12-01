@@ -554,6 +554,60 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
     }
   }, [tabIndex, homeSubfolder, handleClearSearch]);
 
+  // Global keyboard shortcuts (when no modal/player/input is active)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      if (isModalOpen || showTelemetry || isClearConfirmOpen || isInstallDialogOpen || notFoundInfo.isOpen) return;
+
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      const key = e.key.toLowerCase();
+      const tabKeyMap: Record<string, number> = {
+        p: 1, // Photographs
+        s: 2, // Shorts
+        v: 3, // Video Clips
+        b: 4, // bandhobiz
+      };
+
+      if (key === 'h') {
+        e.preventDefault();
+        goToHome();
+      } else if (key === 'c') {
+        e.preventDefault();
+        setIsClearConfirmOpen(true);
+      } else if (key === 'g') {
+        e.preventDefault();
+        handleOpenTelemetryWithDay(0);
+      } else if (key in tabKeyMap) {
+        e.preventDefault();
+        switchTab(tabKeyMap[key]);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    isModalOpen,
+    showTelemetry,
+    isClearConfirmOpen,
+    isInstallDialogOpen,
+    notFoundInfo.isOpen,
+    goToHome,
+    switchTab,
+    handleOpenTelemetryWithDay,
+  ]);
+
   // Synchronize state when browser Back / Forward (popstate) is clicked
   const itemsRef = useRef(items);
   itemsRef.current = items;
