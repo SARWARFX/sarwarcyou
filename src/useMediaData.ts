@@ -27,7 +27,7 @@ export const HF_BANDHOBI_TREE_API_URL =
 export const HF_REALTUBE_TREE_API_URL = HF_BANDHOBI_TREE_API_URL;
 export const HUGGINGFACE_CATALOG_URL = HF_RAW_MEDIA_JSON_URL;
 
-export const CACHE_STORAGE_KEY = 'stream_site_hf_catalog_cache_v5';
+export const CACHE_STORAGE_KEY = 'stream_site_hf_catalog_cache_v6';
 export const CACHE_TTL_MS = 60 * 1000; // 60 seconds TTL
 
 export interface HfTreeItem {
@@ -301,15 +301,14 @@ function parseNextLink(linkHeader: string | null): string | null {
 }
 
 /**
- * Fetches tree items from Hugging Face Tree API with 3s timeout per page.
+ * Fetches all paginated tree items from a Hugging Face Tree API URL following RFC 5988 Link headers.
  */
-export async function fetchAllTreeItems(): Promise<HfTreeItem[]> {
+export async function fetchPaginatedTree(startUrl: string, maxPages = 60): Promise<HfTreeItem[]> {
   const allItems: HfTreeItem[] = [];
-  let currentUrl: string | null = HF_TREE_API_URL;
+  let currentUrl: string | null = startUrl;
   let pages = 0;
-  const MAX_PAGES = 5;
 
-  while (currentUrl && pages < MAX_PAGES) {
+  while (currentUrl && pages < maxPages) {
     pages++;
     try {
       const res = await fetchWithTimeout(currentUrl, {}, 12000);
@@ -328,6 +327,38 @@ export async function fetchAllTreeItems(): Promise<HfTreeItem[]> {
   }
 
   return allItems;
+}
+
+/**
+ * Fetches all media category trees in parallel (skipping Thumbnails/ bloat) with full pagination.
+ */
+export async function fetchAllTreeItems(): Promise<HfTreeItem[]> {
+  const results = await Promise.allSettled([
+    fetchPaginatedTree(HF_CLIPS_TREE_API_URL, 30),
+    fetchPaginatedTree(HF_IMAGES_TREE_API_URL, 60),
+    fetchPaginatedTree(HF_SHORTS_TREE_API_URL, 30),
+    fetchPaginatedTree(HF_BANDHOBI_TREE_API_URL, 30),
+  ]);
+
+  const seen = new Set<string>();
+  const combined: HfTreeItem[] = [];
+
+  for (const res of results) {
+    if (res.status === 'fulfilled' && Array.isArray(res.value)) {
+      for (const item of res.value) {
+        if (item?.path && !seen.has(item.path)) {
+          seen.add(item.path);
+          combined.push(item);
+        }
+      }
+    }
+  }
+
+  if (combined.length > 0) {
+    return combined;
+  }
+
+  return fetchPaginatedTree(HF_TREE_API_URL, 60);
 }
 
 /**
