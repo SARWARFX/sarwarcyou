@@ -1265,7 +1265,7 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
                 e.preventDefault();
                 switchTab(1);
               }}
-              className={`text-[12.5px] sm:text-[13px] tracking-wide transition-colors cursor-pointer p-0 bg-transparent no-underline ${
+              className={`text-[14px] sm:text-[15.5px] tracking-wide transition-colors cursor-pointer p-0 bg-transparent no-underline ${
                 tabIndex === 1 ? 'text-white font-bold' : 'text-[#64748b] font-medium hover:text-white'
               }`}
               style={{ borderRadius: 0, outline: 'none', border: 'none' }}
@@ -1278,7 +1278,7 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
                 e.preventDefault();
                 switchTab(3);
               }}
-              className={`text-[12.5px] sm:text-[13px] tracking-wide transition-colors cursor-pointer p-0 bg-transparent no-underline ${
+              className={`text-[14px] sm:text-[15.5px] tracking-wide transition-colors cursor-pointer p-0 bg-transparent no-underline ${
                 tabIndex === 3 ? 'text-white font-bold' : 'text-[#64748b] font-medium hover:text-white'
               }`}
               style={{ borderRadius: 0, outline: 'none', border: 'none' }}
@@ -1291,7 +1291,7 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
                 e.preventDefault();
                 switchTab(2);
               }}
-              className={`text-[12.5px] sm:text-[13px] tracking-wide transition-colors cursor-pointer p-0 bg-transparent no-underline ${
+              className={`text-[14px] sm:text-[15.5px] tracking-wide transition-colors cursor-pointer p-0 bg-transparent no-underline ${
                 tabIndex === 2 ? 'text-white font-bold' : 'text-[#64748b] font-medium hover:text-white'
               }`}
               style={{ borderRadius: 0, outline: 'none', border: 'none' }}
@@ -1304,7 +1304,7 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
                 e.preventDefault();
                 switchTab(4);
               }}
-              className={`text-[12.5px] sm:text-[13px] tracking-wide transition-colors cursor-pointer p-0 bg-transparent no-underline ${
+              className={`text-[14px] sm:text-[15.5px] tracking-wide transition-colors cursor-pointer p-0 bg-transparent no-underline ${
                 tabIndex === 4 ? 'text-white font-bold' : 'text-[#64748b] font-medium hover:text-white'
               }`}
               style={{ borderRadius: 0, outline: 'none', border: 'none' }}
@@ -1398,7 +1398,7 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
           {searchState.isActive ? (
             <button
               onClick={handleClearSearch}
-              className="font-firjar text-[11.5px] sm:text-[12px] tracking-wider text-[#38bdf8] hover:text-white font-bold cursor-pointer p-0 bg-transparent border-0 outline-none flex items-center gap-2 transition-colors uppercase"
+              className="font-firjar text-[13px] sm:text-[14px] tracking-wider text-[#38bdf8] hover:text-white font-bold cursor-pointer p-0 bg-transparent border-0 outline-none flex items-center gap-2 transition-colors uppercase"
               style={{ borderRadius: 0, fontFamily: "'Firjar', 'Science Gothic', sans-serif !important" }}
             >
               <span>✕</span>
@@ -1416,7 +1416,7 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
                     e.preventDefault();
                     handleSelectSubfolder(sub);
                   }}
-                  className={`text-[11.5px] sm:text-[12px] tracking-wide transition-colors cursor-pointer whitespace-nowrap p-0 bg-transparent no-underline ${
+                  className={`text-[13px] sm:text-[14px] tracking-wide transition-colors cursor-pointer whitespace-nowrap p-0 bg-transparent no-underline ${
                     isActive ? 'text-white font-bold' : 'text-[#64748b] font-medium hover:text-white'
                   }`}
                   style={{ borderRadius: 0, outline: 'none', border: 'none' }}
@@ -1436,7 +1436,7 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
                 hapticLight();
                 setIsInstallDialogOpen(true);
               }}
-              className="font-firjar text-[11px] sm:text-[11.5px] text-[#38bdf8] hover:text-white tracking-wider uppercase font-bold cursor-pointer transition-colors bg-transparent border-0 outline-none p-0 whitespace-nowrap select-none flex items-center gap-1 mr-4"
+              className="font-firjar text-[13px] sm:text-[14px] text-[#38bdf8] hover:text-white tracking-wider uppercase font-bold cursor-pointer transition-colors bg-transparent border-0 outline-none p-0 whitespace-nowrap select-none flex items-center gap-1 mr-4"
               style={{ borderRadius: 0, outline: 'none', border: 'none', fontFamily: "'Firjar', 'Science Gothic', sans-serif !important" }}
               title="Add Streaming Site to Home Screen"
             >
@@ -1452,7 +1452,7 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
                 hapticMedium();
                 goToHome();
               }}
-              className="font-firjar text-[11.5px] sm:text-[12px] text-[#38bdf8] hover:text-white tracking-wider uppercase font-bold cursor-pointer transition-colors bg-transparent border-0 outline-none p-0 whitespace-nowrap select-none"
+              className="font-firjar text-[13px] sm:text-[14px] text-[#38bdf8] hover:text-white tracking-wider uppercase font-bold cursor-pointer transition-colors bg-transparent border-0 outline-none p-0 whitespace-nowrap select-none"
               style={{ borderRadius: 0, outline: 'none', border: 'none', fontFamily: "'Firjar', 'Science Gothic', sans-serif !important" }}
               title="Return to Homepage"
             >
@@ -1466,7 +1466,7 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
                   hapticMedium();
                   setIsClearConfirmOpen(true);
                 }}
-                className="font-firjar text-[11.5px] sm:text-[12px] text-[#ef4444] hover:text-[#f87171] tracking-wider uppercase font-bold cursor-pointer transition-colors bg-transparent border-0 outline-none p-0 whitespace-nowrap select-none"
+                className="font-firjar text-[13px] sm:text-[14px] text-[#ef4444] hover:text-[#f87171] tracking-wider uppercase font-bold cursor-pointer transition-colors bg-transparent border-0 outline-none p-0 whitespace-nowrap select-none"
                 style={{ borderRadius: 0, outline: 'none', border: 'none', fontFamily: "'Firjar', 'Science Gothic', sans-serif !important" }}
               >
                 CLEAR CACHE
