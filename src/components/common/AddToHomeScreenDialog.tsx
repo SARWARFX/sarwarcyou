@@ -102,13 +102,13 @@ export const AddToHomeScreenDialog: React.FC<AddToHomeScreenDialogProps> = ({
         <div className="flex items-center gap-4">
           <img
             src="/icon-192.png"
-            alt="Sarwar C You Emblem"
+            alt="Streaming Site Emblem"
             className="w-12 h-12 shrink-0 object-contain border border-white/10 p-1 bg-black/40 shadow-[0_0_15px_rgba(56,189,248,0.25)]"
             style={{ borderRadius: 0 }}
           />
           <div className="flex flex-col">
             <span className="text-base sm:text-lg font-bold font-mono text-white tracking-wide">
-              Sarwar C You
+              Streaming Site
             </span>
             <span className="text-xs text-white/60 font-mono tracking-normal">
               High-Tech Media Vault &amp; Photographic Experience
@@ -140,7 +140,7 @@ export const AddToHomeScreenDialog: React.FC<AddToHomeScreenDialogProps> = ({
         ) : (
           <div className="flex flex-col gap-2 font-mono text-xs sm:text-[13px] text-white/75 leading-relaxed">
             <p>
-              Install Sarwar C You directly to your home screen or desktop.
+              Install Streaming Site directly to your home screen or desktop.
             </p>
             <ul className="list-disc list-inside text-white/60 space-y-1 pt-1">
               <li>Full-screen cinematic view with zero browser address bars</li>

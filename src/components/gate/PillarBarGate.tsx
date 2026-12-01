@@ -145,16 +145,7 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
 }) => {
   const initialRoute = useMemo(() => parseAppPathname(), []);
 
-  // Visual tab display ordering: 0: Homepage, 1: Photographs, 3: Video Clips, 2: Shorts, 4: Bandhobi
-  const TAB_VISUAL_ORDER = useMemo<Record<number, number>>(() => ({
-    0: 0,
-    1: 1,
-    3: 2,
-    2: 3,
-    4: 4,
-  }), []);
-
-  // 0: Homepage (via Logo), 1: Photographs, 2: Shorts, 3: Video Clips, 4: Bandhobi
+  // 0: Homepage, 1: Photographs, 2: Shorts, 3: Video Clips, 4: Bandhobi
   const [tabIndex, setTabIndex] = useState<number>(() => {
     if (typeof window === 'undefined') return 0;
     const parsed = parseAppPathname();
@@ -1064,187 +1055,6 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
     [items, allPhotosFiles, allShortsFiles, allClipsFiles, activeBandhobiList, cachedPhotos, cachedShorts, cachedClips, rootMap, isPortrait, portraitSelectedDay, shuffleTrigger, onOpenPhoto, onOpenShort, onOpenVideo]
   );
 
-  // -------------------------------------------------------------
-  // DUAL-ZONE TOUCH SWIPE ENGINE (MOBILE & TABLET ONLY)
-  // Completely disabled on desktop to preserve Chrome native back/forward.
-  // Upper Half (<= 50% height) -> Major Tabs Turn
-  // Lower Half (> 50% height)  -> Subfolder Pages Turn
-  // -------------------------------------------------------------
-  const TAB_SEQUENCE = useMemo(() => [0, 1, 3, 2, 4], []);
-
-  const handleSwipeTab = useCallback(
-    (direction: 'next' | 'prev') => {
-      const currentVis = TAB_VISUAL_ORDER[tabIndex] ?? 0;
-      const targetVis =
-        direction === 'next'
-          ? (currentVis + 1) % TAB_SEQUENCE.length
-          : (currentVis - 1 + TAB_SEQUENCE.length) % TAB_SEQUENCE.length;
-      const targetTab = TAB_SEQUENCE[targetVis];
-      if (targetTab === 0) {
-        goToHome();
-      } else if (targetTab !== undefined) {
-        switchTab(targetTab);
-      }
-    },
-    [tabIndex, TAB_VISUAL_ORDER, TAB_SEQUENCE, switchTab, goToHome]
-  );
-
-  const handleSwipeSubfolder = useCallback(
-    (direction: 'next' | 'prev') => {
-      const list = currentSubfolderList;
-      if (!list || list.length <= 1) return;
-      const currentIdx = list.indexOf(currentSubfolder);
-      if (currentIdx === -1) {
-        if (direction === 'next') handleSelectSubfolder(list[0]);
-        else handleSelectSubfolder(list[list.length - 1]);
-        return;
-      }
-      const targetIdx =
-        direction === 'next'
-          ? (currentIdx + 1) % list.length
-          : (currentIdx - 1 + list.length) % list.length;
-      handleSelectSubfolder(list[targetIdx]);
-    },
-    [currentSubfolderList, currentSubfolder, handleSelectSubfolder]
-  );
-
-  // Dynamic overscroll management:
-  // When browsing main catalog: disable Chrome horizontal back/forward overscroll navigation
-  // so touchpad two-finger horizontal gestures smoothly switch tabs and pages without browser collision.
-  // When a media player is open: restore overscroll so Chrome's native back works to close players!
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
-    if (!isModalOpen) {
-      document.documentElement.style.overscrollBehaviorX = 'none';
-      document.body.style.overscrollBehaviorX = 'none';
-    } else {
-      document.documentElement.style.overscrollBehaviorX = 'auto';
-      document.body.style.overscrollBehaviorX = 'auto';
-    }
-    return () => {
-      document.documentElement.style.overscrollBehaviorX = 'auto';
-      document.body.style.overscrollBehaviorX = 'auto';
-    };
-  }, [isModalOpen]);
-
-  // Gesture callback refs to prevent re-attaching listeners on every state change
-  const handleSwipeTabRef = useRef(handleSwipeTab);
-  handleSwipeTabRef.current = handleSwipeTab;
-
-  const handleSwipeSubfolderRef = useRef(handleSwipeSubfolder);
-  handleSwipeSubfolderRef.current = handleSwipeSubfolder;
-
-  // Persistent touchpad lock refs (survives tab/subfolder re-renders without reset)
-  const isWheelLockedRef = useRef<boolean>(false);
-  const wheelAccumulatorXRef = useRef<number>(0);
-  const wheelLockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // 1. Laptop Touchpad Two-Finger Wheel Gesture Engine (Single deliberate action per physical swipe)
-  useEffect(() => {
-    if (isModalOpen || notFoundInfo.isOpen || showTelemetry) return;
-    if (typeof window === 'undefined') return;
-
-    const handleWheel = (e: WheelEvent) => {
-      const absDeltaX = Math.abs(e.deltaX);
-      const absDeltaY = Math.abs(e.deltaY);
-
-      // If locked from a previous action in the current swipe, discard all residual momentum events
-      if (isWheelLockedRef.current) {
-        wheelAccumulatorXRef.current = 0;
-        // Extend lock while momentum events are still streaming from trackpad inertia
-        if (wheelLockTimerRef.current) clearTimeout(wheelLockTimerRef.current);
-        wheelLockTimerRef.current = setTimeout(() => {
-          isWheelLockedRef.current = false;
-          wheelAccumulatorXRef.current = 0;
-        }, 350);
-        return;
-      }
-
-      // Horizontal dominance guard: horizontal scroll delta must clearly exceed vertical
-      if (absDeltaX > 15 && absDeltaX > absDeltaY * 1.2) {
-        wheelAccumulatorXRef.current += e.deltaX;
-        const isUpperZone = e.clientY <= window.innerHeight * 0.5;
-        const THRESHOLD = 75;
-
-        if (Math.abs(wheelAccumulatorXRef.current) >= THRESHOLD) {
-          const isSwipeLeft = wheelAccumulatorXRef.current > 0; // deltaX > 0 is finger moving left -> NEXT
-          // Engage persistent lock
-          isWheelLockedRef.current = true;
-          wheelAccumulatorXRef.current = 0;
-
-          if (isUpperZone) {
-            handleSwipeTabRef.current(isSwipeLeft ? 'next' : 'prev');
-          } else {
-            handleSwipeSubfolderRef.current(isSwipeLeft ? 'next' : 'prev');
-          }
-
-          if (wheelLockTimerRef.current) clearTimeout(wheelLockTimerRef.current);
-          wheelLockTimerRef.current = setTimeout(() => {
-            isWheelLockedRef.current = false;
-            wheelAccumulatorXRef.current = 0;
-          }, 700);
-        }
-      } else {
-        wheelAccumulatorXRef.current = 0;
-      }
-    };
-
-    window.addEventListener('wheel', handleWheel, { passive: true });
-    return () => {
-      window.removeEventListener('wheel', handleWheel);
-      if (wheelLockTimerRef.current) clearTimeout(wheelLockTimerRef.current);
-    };
-  }, [isModalOpen, notFoundInfo.isOpen, showTelemetry]);
-
-  // 2. Mobile & Tablet Touch Swipe Gesture Engine (50% Upper = Tabs, 50% Lower = Pages)
-  useEffect(() => {
-    if (isModalOpen || notFoundInfo.isOpen || showTelemetry) return;
-    if (typeof window === 'undefined') return;
-
-    let touchStartX = 0;
-    let touchStartY = 0;
-    let touchStartTime = 0;
-
-    const handleTouchStart = (e: TouchEvent) => {
-      if (e.touches.length !== 1) return;
-      const touch = e.touches[0];
-      touchStartX = touch.clientX;
-      touchStartY = touch.clientY;
-      touchStartTime = Date.now();
-    };
-
-    const handleTouchEnd = (e: TouchEvent) => {
-      if (e.changedTouches.length !== 1) return;
-      const touch = e.changedTouches[0];
-      const deltaX = touch.clientX - touchStartX;
-      const deltaY = touch.clientY - touchStartY;
-      const absX = Math.abs(deltaX);
-      const absY = Math.abs(deltaY);
-      const duration = Date.now() - touchStartTime;
-
-      // Strict horizontal swipe check: horizontal delta must exceed vertical by 1.5x
-      if (absX > 45 && absX >= 1.5 * absY && duration < 600) {
-        const isSwipeLeft = deltaX < 0; // finger swiped right-to-left -> NEXT
-        const isUpperZone = touchStartY <= window.innerHeight * 0.5;
-
-        if (isUpperZone) {
-          // Upper half: Major Tabs
-          handleSwipeTabRef.current(isSwipeLeft ? 'next' : 'prev');
-        } else {
-          // Lower half: Subfolder Pages
-          handleSwipeSubfolderRef.current(isSwipeLeft ? 'next' : 'prev');
-        }
-      }
-    };
-
-    window.addEventListener('touchstart', handleTouchStart, { passive: true });
-    window.addEventListener('touchend', handleTouchEnd, { passive: true });
-    return () => {
-      window.removeEventListener('touchstart', handleTouchStart);
-      window.removeEventListener('touchend', handleTouchEnd);
-    };
-  }, [isModalOpen, notFoundInfo.isOpen, showTelemetry]);
-
   return (
     <div
       className="w-screen h-[100dvh] max-h-[100dvh] overflow-hidden flex flex-col bg-transparent relative select-none font-sans text-white"
@@ -1473,25 +1283,40 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
               }}
               className="font-firjar text-[11px] sm:text-[11.5px] text-[#38bdf8] hover:text-white tracking-wider uppercase font-bold cursor-pointer transition-colors bg-transparent border-0 outline-none p-0 whitespace-nowrap select-none flex items-center gap-1 mr-4"
               style={{ borderRadius: 0, outline: 'none', border: 'none', fontFamily: "'Firjar', 'Science Gothic', sans-serif !important" }}
-              title="Add Sarwar C You to Home Screen"
+              title="Add Streaming Site to Home Screen"
             >
               <span className="text-[#38bdf8] text-xs font-black">+</span>
               <span>APP</span>
             </button>
           )}
 
-          {/* CLEAR CACHE (Available on Homepage cached tab when cached items exist) */}
-          {tabIndex === 0 && (cachedPhotos.length > 0 || cachedShorts.length > 0 || cachedClips.length > 0) && !searchState.isActive && (
+          {/* BACK HOME on other tabs/pages, or CLEAR CACHE on Homepage when cached items exist */}
+          {tabIndex !== 0 ? (
             <button
               onClick={() => {
                 hapticMedium();
-                setIsClearConfirmOpen(true);
+                goToHome();
               }}
-              className="font-firjar text-[11.5px] sm:text-[12px] text-[#ef4444] hover:text-[#f87171] tracking-wider uppercase font-bold cursor-pointer transition-colors bg-transparent border-0 outline-none p-0 whitespace-nowrap select-none"
+              className="font-firjar text-[11.5px] sm:text-[12px] text-[#38bdf8] hover:text-white tracking-wider uppercase font-bold cursor-pointer transition-colors bg-transparent border-0 outline-none p-0 whitespace-nowrap select-none"
               style={{ borderRadius: 0, outline: 'none', border: 'none', fontFamily: "'Firjar', 'Science Gothic', sans-serif !important" }}
+              title="Return to Homepage"
             >
-              CLEAR CACHE
+              BACK HOME
             </button>
+          ) : (
+            (cachedPhotos.length > 0 || cachedShorts.length > 0 || cachedClips.length > 0) &&
+            !searchState.isActive && (
+              <button
+                onClick={() => {
+                  hapticMedium();
+                  setIsClearConfirmOpen(true);
+                }}
+                className="font-firjar text-[11.5px] sm:text-[12px] text-[#ef4444] hover:text-[#f87171] tracking-wider uppercase font-bold cursor-pointer transition-colors bg-transparent border-0 outline-none p-0 whitespace-nowrap select-none"
+                style={{ borderRadius: 0, outline: 'none', border: 'none', fontFamily: "'Firjar', 'Science Gothic', sans-serif !important" }}
+              >
+                CLEAR CACHE
+              </button>
+            )
           )}
         </div>
       </footer>
