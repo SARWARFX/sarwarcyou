@@ -260,8 +260,6 @@ export function getRawMediaUrl(relativePath?: string | null): string {
 
   // If local static branding assets
   if (
-    path === '/SARWARCYOU.svg' ||
-    path === 'SARWARCYOU.svg' ||
     path.startsWith('/brand-logo') ||
     path.startsWith('/favicon')
   ) {
