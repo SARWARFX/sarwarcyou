@@ -1101,6 +1101,7 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
           <div className="w-full h-full flex items-center justify-start overflow-hidden">
             <BandhobiSlidingFeaturedPhotos
               photos={activeBandhobiList}
+              randomSeed={shuffleTrigger}
               onOpenPhoto={(item: StageMediaItem, playlist: StageMediaItem[], idx: number) =>
                 onOpenPhoto(item, playlist, idx)
               }

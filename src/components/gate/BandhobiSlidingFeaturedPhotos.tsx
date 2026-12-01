@@ -6,37 +6,57 @@ import { InitializingArchiveLoader } from './InitializingArchiveLoader';
 export interface BandhobiSlidingFeaturedPhotosProps {
   photos: StageMediaItem[];
   onOpenPhoto: (item: StageMediaItem, playlist: StageMediaItem[], index: number) => void;
+  randomSeed?: number;
+}
+
+function shuffleItems<T>(arr: T[]): T[] {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
 }
 
 /**
  * Bandhobi Featured Showcase
- * - Displays selected photos sliding smoothly and infinitely from right to left
+ * - Shuffles FAV_ photos and picks 10 cards per visit/tab switch
+ * - Slides smoothly and infinitely from right to left
  * - High-Tech Cybernetic Text-as-Slider loader ensures bufferless readiness
- * - Starts directly on screen (filling from the left edge)
  * - Zero rounded corners, zero outlines, zero text
- * - Enlarges slightly on hover, pauses slide on hover
- * - Click launches the full photo viewer
  */
 export const BandhobiSlidingFeaturedPhotos: React.FC<BandhobiSlidingFeaturedPhotosProps> = ({
   photos,
   onOpenPhoto,
+  randomSeed = 0,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [displayProgress, setDisplayProgress] = useState(0);
   const [isPlaybackReady, setIsPlaybackReady] = useState(false);
 
+  // Pick 10 shuffled FAV_ photos
+  const selected10 = useMemo(() => {
+    if (!photos || photos.length === 0) return [];
+    const favOnly = photos.filter((item) => {
+      const baseName = (item.name || (item.path ? item.path.split('/').pop() : '') || '').toLowerCase();
+      return baseName.startsWith('fav_') || baseName.startsWith('fav-');
+    });
+    const pool = favOnly.length > 0 ? favOnly : photos;
+    return shuffleItems(pool).slice(0, 10);
+  }, [photos, randomSeed]);
+
   // Seamless infinite loop: duplicate list
   const displayList = useMemo(() => {
-    if (!photos || photos.length === 0) return [];
-    if (photos.length < 6) {
-      return [...photos, ...photos, ...photos, ...photos];
+    if (selected10.length === 0) return [];
+    if (selected10.length < 6) {
+      return [...selected10, ...selected10, ...selected10, ...selected10];
     }
-    return [...photos, ...photos];
-  }, [photos]);
+    return [...selected10, ...selected10];
+  }, [selected10]);
 
   // Buffer Gate: Preload initial batch of photos for bufferless presentation
   useEffect(() => {
-    if (!photos || photos.length === 0) {
+    if (selected10.length === 0) {
       setIsPlaybackReady(true);
       return;
     }
@@ -44,7 +64,7 @@ export const BandhobiSlidingFeaturedPhotos: React.FC<BandhobiSlidingFeaturedPhot
     setIsPlaybackReady(false);
     setDisplayProgress(0);
 
-    const initialBatch = photos.slice(0, Math.min(8, photos.length));
+    const initialBatch = selected10.slice(0, Math.min(8, selected10.length));
     const total = initialBatch.length;
     let loadedCount = 0;
     let isCancelled = false;
@@ -100,9 +120,9 @@ export const BandhobiSlidingFeaturedPhotos: React.FC<BandhobiSlidingFeaturedPhot
       isCancelled = true;
       clearTimeout(safetyTimer);
     };
-  }, [photos]);
+  }, [selected10]);
 
-  if (!photos || photos.length === 0) return null;
+  if (selected10.length === 0) return null;
 
   return (
     <div
@@ -136,13 +156,13 @@ export const BandhobiSlidingFeaturedPhotos: React.FC<BandhobiSlidingFeaturedPhot
             item.poster ||
             getMediaUrl(item.url || item.path || '');
 
-          const actualIndex = idx % photos.length;
+          const actualIndex = idx % selected10.length;
 
           return (
             <div
               key={`${item.id || item.url || item.name}-${idx}`}
               data-card-index={idx}
-              onClick={() => onOpenPhoto(item, photos, actualIndex)}
+              onClick={() => onOpenPhoto(item, selected10, actualIndex)}
               className="w-[200px] sm:w-[240px] md:w-[260px] h-[356px] sm:h-[426px] md:h-[462px] aspect-[9/16] bg-[#080b12] flex-shrink-0 cursor-pointer overflow-hidden transition-transform duration-300 hover:scale-[1.04] hover:z-20 relative"
               style={{ borderRadius: 0, outline: 'none', border: 'none' }}
             >
