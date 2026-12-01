@@ -650,7 +650,7 @@ function App() {
 
   return (
     <div
-      className="relative w-full h-[100dvh] overflow-hidden select-none text-white bg-transparent"
+      className="relative w-full min-h-[100dvh] overflow-x-clip select-none text-white bg-transparent"
       style={{ isolation: 'isolate' }}
     >
       {/* Universal Animated Graphical Background (Entire Website) */}

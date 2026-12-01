@@ -208,22 +208,6 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
   const lastScrollTopRef = useRef<number>(0);
   const isRestoringScrollRef = useRef<boolean>(false);
 
-  // Restore exact scroll position when returning from modal or switching pages
-  useLayoutEffect(() => {
-    const container = activeScrollContainerRef.current;
-    if (!container) return;
-    const pageId = `${tabIndex}-${currentSubfolder}`;
-    const savedTop = pageScrollPositionsRef.current.get(pageId);
-    if (savedTop !== undefined && savedTop > 0) {
-      isRestoringScrollRef.current = true;
-      container.scrollTop = savedTop;
-      lastScrollTopRef.current = savedTop;
-      requestAnimationFrame(() => {
-        isRestoringScrollRef.current = false;
-      });
-    }
-  }, [tabIndex, currentSubfolder, isModalOpen]);
-
   // Real-time cached media records
   const [cacheUpdateTrigger, setCacheUpdateTrigger] = useState<number>(0);
 
@@ -409,12 +393,60 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
     updateBarsVisibilityForScroll(e.currentTarget.scrollTop);
   }, [updateBarsVisibilityForScroll]);
 
-  // Reset bar visibility when switching tabs, subfolders, or search state
+  // Reset bar visibility & listen to window scroll on media pages so Mobile Chrome collapses its address bar
   useEffect(() => {
     setBarsHidden(false);
     const pageId = `${tabIndex}-${currentSubfolder}`;
-    lastScrollTopRef.current = pageScrollPositionsRef.current.get(pageId) || 0;
-  }, [tabIndex, currentSubfolder, searchState.isActive]);
+    const saved = pageScrollPositionsRef.current.get(pageId) || 0;
+    lastScrollTopRef.current = saved;
+    if (!canAutoHideBars && typeof window !== 'undefined' && window.scrollY > 0) {
+      window.scrollTo(0, 0);
+    }
+  }, [tabIndex, currentSubfolder, searchState.isActive, canAutoHideBars]);
+
+  useEffect(() => {
+    if (!canAutoHideBars || isModalOpen || typeof window === 'undefined') return;
+    const onWindowScroll = () => {
+      const top = window.scrollY || document.documentElement.scrollTop || 0;
+      if (!searchState.isActive) {
+        const pageId = `${tabIndex}-${currentSubfolder}`;
+        pageScrollPositionsRef.current.set(pageId, top);
+      }
+      updateBarsVisibilityForScroll(top);
+    };
+    window.addEventListener('scroll', onWindowScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onWindowScroll);
+  }, [canAutoHideBars, isModalOpen, searchState.isActive, tabIndex, currentSubfolder, updateBarsVisibilityForScroll]);
+
+  // Restore exact scroll position when returning from modal or switching pages
+  useLayoutEffect(() => {
+    const pageId = `${tabIndex}-${currentSubfolder}`;
+    const savedTop = pageScrollPositionsRef.current.get(pageId) || 0;
+    if (canAutoHideBars && typeof window !== 'undefined') {
+      if (savedTop > 0) {
+        isRestoringScrollRef.current = true;
+        window.scrollTo(0, savedTop);
+        lastScrollTopRef.current = savedTop;
+        requestAnimationFrame(() => {
+          isRestoringScrollRef.current = false;
+        });
+      } else {
+        window.scrollTo(0, 0);
+        lastScrollTopRef.current = 0;
+      }
+      return;
+    }
+    const container = activeScrollContainerRef.current;
+    if (!container) return;
+    if (savedTop > 0) {
+      isRestoringScrollRef.current = true;
+      container.scrollTop = savedTop;
+      lastScrollTopRef.current = savedTop;
+      requestAnimationFrame(() => {
+        isRestoringScrollRef.current = false;
+      });
+    }
+  }, [tabIndex, currentSubfolder, isModalOpen, canAutoHideBars]);
 
   const handleWebImageSearch = useCallback(async (query: string) => {
     const q = query.trim();
@@ -1103,7 +1135,9 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
 
   return (
     <div
-      className="w-screen h-[100dvh] max-h-[100dvh] overflow-hidden flex flex-col bg-transparent relative select-none font-sans text-white"
+      className={`w-full flex flex-col bg-transparent relative select-none font-sans text-white ${
+        canAutoHideBars ? 'min-h-[100dvh]' : 'h-[100dvh] max-h-[100dvh] overflow-hidden'
+      }`}
       style={{
         isolation: 'isolate',
         borderRadius: 0,
@@ -1240,15 +1274,17 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
         )}
       </header>
 
-      {/* MIDDLE PAGE SPACE: SIMULTANEOUS ADJACENT SLIDING PANELS (ZERO MIDDLE TIMING) */}
+      {/* MIDDLE PAGE SPACE: FULL-SCREEN DOCUMENT SCROLL ON MEDIA PAGES */}
       <main
-        className="flex-1 overflow-hidden relative z-10 scrollbar-none flex flex-col"
+        className={`flex-1 relative z-10 scrollbar-none flex flex-col ${
+          canAutoHideBars ? '' : 'overflow-hidden'
+        }`}
         style={{ borderRadius: 0, outline: 'none', border: 'none' }}
       >
         {searchState.isActive ? (
           <div
             onScroll={handleSearchScroll}
-            className="w-full h-full flex flex-col overflow-y-auto overflow-x-hidden scrollbar-none px-6 sm:px-10 pt-[108px] sm:pt-[122px] pb-[64px] sm:pb-[74px]"
+            className="w-full flex flex-col px-6 sm:px-10 pt-[108px] sm:pt-[122px] pb-[64px] sm:pb-[74px]"
           >
             {searchState.isLoading ? (
               /* High-Tech Cybernetic Text-as-Slider Loading */
@@ -1281,8 +1317,10 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
             ref={activeScrollContainerRef}
             onScroll={handleContainerScroll}
             key={`view-${tabIndex}-${currentSubfolder}`}
-            className={`w-full h-full flex flex-col overflow-y-auto overflow-x-hidden scrollbar-none px-6 sm:px-10 ${
-              canAutoHideBars ? 'pt-[108px] sm:pt-[122px] pb-[64px] sm:pb-[74px]' : 'py-4'
+            className={`w-full flex flex-col px-6 sm:px-10 ${
+              canAutoHideBars
+                ? 'pt-[108px] sm:pt-[122px] pb-[64px] sm:pb-[74px]'
+                : 'h-full overflow-y-auto overflow-x-hidden scrollbar-none py-4'
             }`}
             style={{ borderRadius: 0, outline: 'none', border: 'none' }}
           >
