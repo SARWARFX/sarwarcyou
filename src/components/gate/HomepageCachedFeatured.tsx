@@ -301,7 +301,7 @@ export const HomepageCachedFeatured: React.FC<HomepageCachedFeaturedProps> = ({
             // NO MEDIA CACHED
           </div>
         ) : (
-          <div className="w-full flex-1 flex items-center justify-start overflow-hidden min-h-[220px] relative select-none">
+          <div className="w-full flex-1 flex items-center justify-start overflow-hidden min-h-[260px] relative select-none">
             {!isPlaybackReady && (
               <div className="absolute inset-0 z-30 flex items-center justify-center bg-transparent pointer-events-none select-none px-4">
                 <InitializingArchiveLoader progress={displayProgress} scheme="blue" />
@@ -326,7 +326,7 @@ export const HomepageCachedFeatured: React.FC<HomepageCachedFeaturedProps> = ({
                 <div
                   key={`${item.id || item.url || item.name}-${idx}`}
                   onClick={() => handleCardClick(item)}
-                  className="w-[130px] sm:w-[155px] h-[210px] sm:h-[250px] aspect-[9/16] bg-[#080b12] flex-shrink-0 cursor-pointer overflow-hidden transition-transform duration-300 hover:scale-[1.04] relative select-none"
+                  className="w-[200px] sm:w-[240px] md:w-[260px] h-[356px] sm:h-[426px] md:h-[462px] max-h-full aspect-[9/16] bg-[#080b12] flex-shrink-0 cursor-pointer overflow-hidden transition-transform duration-300 hover:scale-[1.04] relative select-none"
                   style={{
                     borderRadius: 0,
                     outline: 'none',
@@ -406,7 +406,7 @@ export const HomepageCachedFeatured: React.FC<HomepageCachedFeaturedProps> = ({
             <div
               key={`${item.id || item.url || item.name}-${idx}`}
               onClick={() => handleCardClick(item)}
-              className="w-[155px] sm:w-[200px] md:w-[260px] h-[275px] sm:h-[356px] md:h-[462px] aspect-[9/16] bg-[#080b12] flex-shrink-0 cursor-pointer overflow-hidden transition-transform duration-300 hover:scale-[1.04] hover:z-20 relative select-none"
+              className="w-[200px] sm:w-[240px] md:w-[260px] h-[356px] sm:h-[426px] md:h-[462px] aspect-[9/16] bg-[#080b12] flex-shrink-0 cursor-pointer overflow-hidden transition-transform duration-300 hover:scale-[1.04] hover:z-20 relative select-none"
               style={{
                 borderRadius: 0,
                 outline: 'none',
