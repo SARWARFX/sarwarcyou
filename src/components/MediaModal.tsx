@@ -133,9 +133,8 @@ export const MediaModal: React.FC<MediaModalProps> = ({
         clearTimeout(singleTapTimerRef.current);
         singleTapTimerRef.current = null;
       }
-      // On desktop/laptop: show controls by default so user sees buttons immediately
-      // On mobile: tray toggles on single tap on photo
-      setShowControls(typeof window !== 'undefined' && window.innerWidth >= 1024);
+      // Show controls uniformly on all screens when opening an image
+      setShowControls(true);
     } else {
       setRotation(0);
       rotationRef.current = 0;
