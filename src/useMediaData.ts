@@ -5,7 +5,7 @@ import { FALLBACK_HF_CATALOG } from './data/fallbackData';
 
 export const HF_DATASET_ID = 'SARWARFX/stream-directory';
 export const HF_TREE_API_URL =
-  'https://huggingface.co/api/datasets/SARWARFX/stream-directory/tree/main?recursive=true';
+  'https://huggingface.co/api/datasets/SARWARFX/stream-directory/tree/main?recursive=true&expand=true';
 export const HF_RAW_MEDIA_JSON_URL =
   'https://huggingface.co/datasets/SARWARFX/stream-directory/resolve/main/media.json';
 export const HF_RESOLVE_BASE_URL =
@@ -16,18 +16,18 @@ export const HF_COMMITS_API_URL =
 export const HF_OPTIMIZED_MANIFEST_URL =
   'https://huggingface.co/datasets/SARWARFX/stream-directory/resolve/main/.optimized_manifest.json';
 export const HF_CLIPS_TREE_API_URL =
-  'https://huggingface.co/api/datasets/SARWARFX/stream-directory/tree/main/Video%20Clips?recursive=true';
+  'https://huggingface.co/api/datasets/SARWARFX/stream-directory/tree/main/Video%20Clips?recursive=true&expand=true';
 export const HF_IMAGES_TREE_API_URL =
-  'https://huggingface.co/api/datasets/SARWARFX/stream-directory/tree/main/Photographs?recursive=true';
+  'https://huggingface.co/api/datasets/SARWARFX/stream-directory/tree/main/Photographs?recursive=true&expand=true';
 export const HF_SHORTS_TREE_API_URL =
-  'https://huggingface.co/api/datasets/SARWARFX/stream-directory/tree/main/Shorts?recursive=true';
+  'https://huggingface.co/api/datasets/SARWARFX/stream-directory/tree/main/Shorts?recursive=true&expand=true';
 export const HF_BANDHOBI_TREE_API_URL =
-  'https://huggingface.co/api/datasets/SARWARFX/stream-directory/tree/main/bandhobiz?recursive=true';
+  'https://huggingface.co/api/datasets/SARWARFX/stream-directory/tree/main/bandhobiz?recursive=true&expand=true';
 // Backwards-compatibility alias
 export const HF_REALTUBE_TREE_API_URL = HF_BANDHOBI_TREE_API_URL;
 export const HUGGINGFACE_CATALOG_URL = HF_RAW_MEDIA_JSON_URL;
 
-export const CACHE_STORAGE_KEY = 'stream_site_hf_catalog_cache_v4';
+export const CACHE_STORAGE_KEY = 'stream_site_hf_catalog_cache_v5';
 export const CACHE_TTL_MS = 60 * 1000; // 60 seconds TTL
 
 export interface HfTreeItem {
@@ -208,28 +208,25 @@ export function parseTreeToCatalog(
     let lastCommit = item.lastCommit;
     let itemDate: number | undefined;
 
-    // Resolve date from commit history if available
-    const segments = path.replace(/\\/g, '/').split('/');
-    let commitInfo =
-      commitMetadata?.get(path.toLowerCase()) ||
-      commitMetadata?.get(name.toLowerCase());
-
-    if (!commitInfo && commitMetadata && segments.length >= 2) {
-      const folder1 = segments.slice(0, 2).join('/').toLowerCase();
-      const folder2 = segments.slice(0, 3).join('/').toLowerCase();
-      commitInfo = commitMetadata.get(folder2) || commitMetadata.get(folder1);
-    }
-
-    if (commitInfo) {
-      itemDate = commitInfo.date;
-      lastCommit = {
-        date: new Date(commitInfo.date).toISOString(),
-        id: commitInfo.id,
-        title: commitInfo.title,
-      };
-    } else if (lastCommit?.date) {
+    // 1. Prefer exact per-file lastCommit.date returned by Hugging Face tree?expand=true
+    if (lastCommit?.date) {
       const parsed = new Date(lastCommit.date).getTime();
       if (!isNaN(parsed) && parsed > 0) itemDate = parsed;
+    }
+
+    // 2. Fallback to exact file-level commit history match if tree item lacked lastCommit
+    if (!itemDate) {
+      const commitInfo =
+        commitMetadata?.get(path.toLowerCase()) ||
+        commitMetadata?.get(name.toLowerCase());
+      if (commitInfo) {
+        itemDate = commitInfo.date;
+        lastCommit = {
+          date: new Date(commitInfo.date).toISOString(),
+          id: commitInfo.id,
+          title: commitInfo.title,
+        };
+      }
     }
 
     if (!itemDate) {
