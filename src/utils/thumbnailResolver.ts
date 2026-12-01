@@ -42,6 +42,8 @@ export function extractHfRelativePath(urlOrPath: string): string {
   // If full Hugging Face resolve URL or media edge proxy URL:
   if (clean.includes('/resolve/main/')) {
     clean = clean.split('/resolve/main/')[1] || clean;
+  } else if (typeof window !== 'undefined' && clean.includes(`${window.location.origin}/media/`)) {
+    clean = clean.split(`${window.location.origin}/media/`)[1] || clean;
   } else if (clean.includes('media-proxy.msnfx9.workers.dev/')) {
     clean = clean.split('media-proxy.msnfx9.workers.dev/')[1] || clean;
   } else if (clean.includes('media.sarwar.cyou/')) {
@@ -49,8 +51,12 @@ export function extractHfRelativePath(urlOrPath: string): string {
   } else if (clean.startsWith('http://') || clean.startsWith('https://')) {
     try {
       const parsed = new URL(clean);
-      if (parsed.hostname === 'media-proxy.msnfx9.workers.dev' || parsed.hostname === 'media.sarwar.cyou') {
-        clean = parsed.pathname.replace(/^\/+/, '');
+      if (
+        (typeof window !== 'undefined' && parsed.origin === window.location.origin && parsed.pathname.startsWith('/media/')) ||
+        parsed.hostname === 'media-proxy.msnfx9.workers.dev' ||
+        parsed.hostname === 'media.sarwar.cyou'
+      ) {
+        clean = parsed.pathname.replace(/^\/media\/+/i, '').replace(/^\/+/, '');
       } else {
         const parts = parsed.pathname.split('/resolve/main/');
         if (parts[1]) {
@@ -190,7 +196,13 @@ export function resolveStaticVideoThumbnail(
     folderHint = itemObj.parentAlbum || itemObj.category || '';
     const poster = itemObj.thumbnail || itemObj.posterUrl || itemObj.poster || itemObj.thumbnails?.[0];
     if (poster && !isVideoExtension(poster)) {
-      if (/^https?:\/\//i.test(poster) && !poster.includes('media-proxy.msnfx9.workers.dev') && !poster.includes('media.sarwar.cyou') && !poster.includes('huggingface.co')) {
+      if (
+        /^https?:\/\//i.test(poster) &&
+        !(typeof window !== 'undefined' && poster.startsWith(`${window.location.origin}/media/`)) &&
+        !poster.includes('media-proxy.msnfx9.workers.dev') &&
+        !poster.includes('media.sarwar.cyou') &&
+        !poster.includes('huggingface.co')
+      ) {
         return poster;
       }
       if (/^(?:Thumbnails|Photographs|Images)\//i.test(poster)) {
@@ -207,7 +219,13 @@ export function resolveStaticVideoThumbnail(
   if (!raw) return '';
 
   // If raw is an external URL, return directly
-  if (/^https?:\/\//i.test(raw) && !raw.includes('media-proxy.msnfx9.workers.dev') && !raw.includes('media.sarwar.cyou') && !raw.includes('huggingface.co')) {
+  if (
+    /^https?:\/\//i.test(raw) &&
+    !(typeof window !== 'undefined' && raw.startsWith(`${window.location.origin}/media/`)) &&
+    !raw.includes('media-proxy.msnfx9.workers.dev') &&
+    !raw.includes('media.sarwar.cyou') &&
+    !raw.includes('huggingface.co')
+  ) {
     return raw;
   }
 

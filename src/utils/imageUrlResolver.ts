@@ -220,11 +220,19 @@ export function encodeMediaPathSegments(path: string): string {
 /**
  * Global Edge Proxy origin for SARWARCYOU Media Vault (Cloudflare Worker).
  */
-export const MEDIA_CDN_BASE = 'https://media-proxy.msnfx9.workers.dev';
+export const MEDIA_CDN_BASE =
+  typeof window !== 'undefined' ? `${window.location.origin}/media` : '/media';
 export const HF_RESOLVE_BASE = 'https://huggingface.co/datasets/SARWARFX/stream-directory/resolve/main';
 
-const isMediaProxyHost = (url: string): boolean =>
-  url.includes('media-proxy.msnfx9.workers.dev') || url.includes('media.sarwar.cyou');
+const isMediaProxyHost = (url: string): boolean => {
+  if (url.includes('media-proxy.msnfx9.workers.dev') || url.includes('media.sarwar.cyou')) {
+    return true;
+  }
+  if (typeof window !== 'undefined' && url.startsWith(`${window.location.origin}/media/`)) {
+    return true;
+  }
+  return false;
+};
 
 /**
  * Universal media URL builder: routes all repository videos, photos, and generated thumbnails
@@ -272,6 +280,9 @@ export function getRawMediaUrl(relativePath?: string | null): string {
   path = path.replace(/^https?:\/\/huggingface\.co\/datasets\/[^/]+\/[^/]+\/(?:resolve|raw|tree)\/main\//i, '');
   // Strip media proxy base URL if already prefixed
   path = path.replace(/^https?:\/\/(?:media-proxy\.msnfx9\.workers\.dev|media\.sarwar\.cyou)\//i, '');
+  if (typeof window !== 'undefined' && path.startsWith(`${window.location.origin}/media/`)) {
+    path = path.slice(`${window.location.origin}/media/`.length);
+  }
 
   const normalized = normalizeRepoPath(path);
   const cleanPath = deduplicatePathSegments(normalized.replace(/^\/+/, ''));
@@ -329,6 +340,9 @@ export function getDirectHfVideoUrl(
 
   path = path.replace(/^https?:\/\/huggingface\.co\/datasets\/[^/]+\/[^/]+\/(?:resolve|raw|tree)\/main\//i, '');
   path = path.replace(/^https?:\/\/(?:media-proxy\.msnfx9\.workers\.dev|media\.sarwar\.cyou)\//i, '');
+  if (typeof window !== 'undefined' && path.startsWith(`${window.location.origin}/media/`)) {
+    path = path.slice(`${window.location.origin}/media/`.length);
+  }
 
   const normalized = normalizeRepoPath(path);
   const cleanPath = normalized.replace(/^\/+/, '');
@@ -432,6 +446,8 @@ export function getThumbnailUrl(
   // Strip Hugging Face dataset base URL if present
   if (clean.includes('/resolve/main/')) {
     clean = clean.split('/resolve/main/')[1] || clean;
+  } else if (typeof window !== 'undefined' && clean.includes(`${window.location.origin}/media/`)) {
+    clean = clean.split(`${window.location.origin}/media/`)[1] || clean;
   } else if (clean.includes('media-proxy.msnfx9.workers.dev/')) {
     clean = clean.split('media-proxy.msnfx9.workers.dev/')[1] || clean;
   } else if (clean.includes('media.sarwar.cyou/')) {

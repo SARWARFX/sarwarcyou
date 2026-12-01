@@ -7,15 +7,16 @@ import type { StageMediaItem } from '../types';
  * Strict zero-text policy for photographic media cards.
  */
 
-const CLOUDFLARE_SEARCH_WORKERS = [
-  'https://search.msnfx9.workers.dev',
-  'https://searchbox.msnfx9.workers.dev',
+const CLOUDFLARE_SEARCH_ENDPOINTS = [
+  ...(typeof window !== 'undefined' ? [`${window.location.origin}/api/search`] : ['/api/search']),
+  'https://search.msnfx9.workers.dev/search',
+  'https://searchbox.msnfx9.workers.dev/search',
 ];
 
 async function fetchFromDdgWorker(query: string, signal?: AbortSignal): Promise<StageMediaItem[]> {
-  for (const workerBase of CLOUDFLARE_SEARCH_WORKERS) {
+  for (const searchEndpoint of CLOUDFLARE_SEARCH_ENDPOINTS) {
     try {
-      const endpoint = `${workerBase}/search?q=${encodeURIComponent(query)}&v=30d`;
+      const endpoint = `${searchEndpoint}?q=${encodeURIComponent(query)}&v=30d`;
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 6000);
 
