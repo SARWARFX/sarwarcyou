@@ -204,12 +204,9 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
   // Scroll position preservation per subfolder page (guarantees zero jump-to-top on modal close)
   const pageScrollPositionsRef = useRef<Map<string, number>>(new Map());
   const activeScrollContainerRef = useRef<HTMLDivElement | null>(null);
-
-  const handleContainerScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
-    const top = e.currentTarget.scrollTop;
-    const pageId = `${tabIndex}-${currentSubfolder}`;
-    pageScrollPositionsRef.current.set(pageId, top);
-  }, [tabIndex, currentSubfolder]);
+  const [barsHidden, setBarsHidden] = useState<boolean>(false);
+  const lastScrollTopRef = useRef<number>(0);
+  const isRestoringScrollRef = useRef<boolean>(false);
 
   // Restore exact scroll position when returning from modal or switching pages
   useLayoutEffect(() => {
@@ -218,7 +215,12 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
     const pageId = `${tabIndex}-${currentSubfolder}`;
     const savedTop = pageScrollPositionsRef.current.get(pageId);
     if (savedTop !== undefined && savedTop > 0) {
+      isRestoringScrollRef.current = true;
       container.scrollTop = savedTop;
+      lastScrollTopRef.current = savedTop;
+      requestAnimationFrame(() => {
+        isRestoringScrollRef.current = false;
+      });
     }
   }, [tabIndex, currentSubfolder, isModalOpen]);
 
@@ -369,6 +371,50 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
     isLoading: false,
     results: [],
   });
+
+  const canAutoHideBars = searchState.isActive || currentSubfolder !== 'Featured';
+
+  const updateBarsVisibilityForScroll = useCallback(
+    (top: number) => {
+      if (!canAutoHideBars) {
+        setBarsHidden(false);
+        lastScrollTopRef.current = top;
+        return;
+      }
+      if (isRestoringScrollRef.current) {
+        lastScrollTopRef.current = top;
+        return;
+      }
+      const delta = top - lastScrollTopRef.current;
+      if (top <= 24) {
+        setBarsHidden(false);
+      } else if (delta > 12 && top > 60) {
+        setBarsHidden(true);
+      } else if (delta < -10) {
+        setBarsHidden(false);
+      }
+      lastScrollTopRef.current = top;
+    },
+    [canAutoHideBars]
+  );
+
+  const handleContainerScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
+    const top = e.currentTarget.scrollTop;
+    const pageId = `${tabIndex}-${currentSubfolder}`;
+    pageScrollPositionsRef.current.set(pageId, top);
+    updateBarsVisibilityForScroll(top);
+  }, [tabIndex, currentSubfolder, updateBarsVisibilityForScroll]);
+
+  const handleSearchScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
+    updateBarsVisibilityForScroll(e.currentTarget.scrollTop);
+  }, [updateBarsVisibilityForScroll]);
+
+  // Reset bar visibility when switching tabs, subfolders, or search state
+  useEffect(() => {
+    setBarsHidden(false);
+    const pageId = `${tabIndex}-${currentSubfolder}`;
+    lastScrollTopRef.current = pageScrollPositionsRef.current.get(pageId) || 0;
+  }, [tabIndex, currentSubfolder, searchState.isActive]);
 
   const handleWebImageSearch = useCallback(async (query: string) => {
     const q = query.trim();
@@ -1089,9 +1135,15 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
         }}
       />
 
-      {/* TOP HEADER: LOGO (LEFT) + NOTIF (CENTER) + GRAPH (RIGHT) */}
+      {/* TOP HEADER: SEARCH (LEFT) + TABS + GRAPH (RIGHT) */}
       <header
-        className="w-full flex justify-between items-start pt-5 sm:pt-7 pb-2 px-4 sm:px-10 shrink-0 z-30 bg-transparent gap-2 sm:gap-4"
+        className={`w-full flex justify-between items-start pt-5 sm:pt-7 pb-3 px-4 sm:px-10 shrink-0 z-30 gap-2 sm:gap-4 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          canAutoHideBars
+            ? `fixed top-0 left-0 right-0 bg-gradient-to-b from-black/95 via-black/75 to-transparent ${
+                barsHidden ? '-translate-y-full opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
+              }`
+            : 'bg-transparent'
+        }`}
         style={{ borderRadius: 0, outline: 'none', border: 'none' }}
       >
         {/* Left: Search Bar (replaces Logo) + Offline Indicator */}
@@ -1194,7 +1246,10 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
         style={{ borderRadius: 0, outline: 'none', border: 'none' }}
       >
         {searchState.isActive ? (
-          <div className="w-full h-full flex flex-col overflow-y-auto overflow-x-hidden scrollbar-none px-6 sm:px-10 py-4">
+          <div
+            onScroll={handleSearchScroll}
+            className="w-full h-full flex flex-col overflow-y-auto overflow-x-hidden scrollbar-none px-6 sm:px-10 pt-[108px] sm:pt-[122px] pb-[64px] sm:pb-[74px]"
+          >
             {searchState.isLoading ? (
               /* High-Tech Cybernetic Text-as-Slider Loading */
               <div className="w-full flex-1 flex items-center justify-center py-28 px-4 select-none">
@@ -1226,7 +1281,9 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
             ref={activeScrollContainerRef}
             onScroll={handleContainerScroll}
             key={`view-${tabIndex}-${currentSubfolder}`}
-            className="w-full h-full flex flex-col overflow-y-auto overflow-x-hidden scrollbar-none px-6 sm:px-10 py-4"
+            className={`w-full h-full flex flex-col overflow-y-auto overflow-x-hidden scrollbar-none px-6 sm:px-10 ${
+              canAutoHideBars ? 'pt-[108px] sm:pt-[122px] pb-[64px] sm:pb-[74px]' : 'py-4'
+            }`}
             style={{ borderRadius: 0, outline: 'none', border: 'none' }}
           >
             {renderViewContent(tabIndex, currentSubfolder)}
@@ -1236,7 +1293,13 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
 
       {/* BOTTOM NAVIGATION BAR: DYNAMIC SUBFOLDERS (Pure text, zero borders, zero outlines) */}
       <footer
-        className="w-full px-6 sm:px-10 py-3 sm:py-4 shrink-0 z-20 flex items-center justify-between bg-transparent min-h-[44px]"
+        className={`w-full px-6 sm:px-10 py-3 sm:py-4 shrink-0 z-20 flex items-center justify-between min-h-[44px] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          canAutoHideBars
+            ? `fixed bottom-0 left-0 right-0 bg-gradient-to-t from-black/95 via-black/75 to-transparent ${
+                barsHidden ? 'translate-y-full opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
+              }`
+            : 'bg-transparent'
+        }`}
         style={{ borderRadius: 0, outline: 'none', border: 'none' }}
       >
         <div className="flex items-center gap-4 sm:gap-6 overflow-x-auto scrollbar-none">
