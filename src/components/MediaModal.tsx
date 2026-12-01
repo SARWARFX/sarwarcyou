@@ -862,9 +862,10 @@ export const MediaModal: React.FC<MediaModalProps> = ({
       <div
         onPointerDown={(e) => e.stopPropagation()}
         onClick={(e) => e.stopPropagation()}
-        className={`fixed bottom-14 right-4 sm:bottom-16 sm:right-6 z-50 flex flex-col items-center justify-between w-9 sm:w-10 h-64 sm:h-72 py-2 px-1 rounded-none bg-[rgba(5,7,12,0.92)] backdrop-blur-xl border border-white/10 shadow-[0_12px_45px_rgba(0,0,0,0.85)] pointer-events-auto transition-all duration-300 select-none ${
+        className={`fixed bottom-14 right-4 sm:bottom-16 sm:right-6 z-50 flex flex-col items-center justify-between w-9 sm:w-10 h-64 sm:h-72 py-2 px-1 rounded-none bg-transparent border-0 outline-none shadow-none pointer-events-auto transition-all duration-300 select-none ${
           showControls ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-4 pointer-events-none'
         }`}
+        style={{ border: 'none', outline: 'none', background: 'transparent' }}
         title="Zoom (Drag slider or use +/- buttons)"
       >
         {/* Top Bound Zoom-In (+) */}
@@ -875,7 +876,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({
             setZoomLevel(scaleRef.current + 0.35);
           }}
           disabled={scale >= 4.5}
-          className="w-7 h-7 flex items-center justify-center cursor-pointer border-0 disabled:opacity-25 disabled:pointer-events-none text-slate-300 hover:text-white shrink-0"
+          className="w-7 h-7 flex items-center justify-center cursor-pointer bg-transparent border-0 outline-none disabled:opacity-25 disabled:pointer-events-none text-slate-300 hover:text-white shrink-0"
           title="Zoom In (+)"
           aria-label="Zoom in"
         >
@@ -909,7 +910,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({
               }}
             >
               <div
-                className="w-3.5 h-3.5 bg-white border border-black/40 shadow-[0_0_10px_rgba(255,255,255,0.95)]"
+                className="w-3.5 h-3.5 bg-white border-0 shadow-[0_0_10px_rgba(255,255,255,0.95)]"
                 style={{ borderRadius: 0, outline: 'none' }}
               />
             </div>
@@ -924,7 +925,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({
             setZoomLevel(scaleRef.current - 0.35);
           }}
           disabled={scale <= 1.02}
-          className="w-7 h-7 flex items-center justify-center cursor-pointer border-0 disabled:opacity-25 disabled:pointer-events-none text-slate-300 hover:text-white shrink-0"
+          className="w-7 h-7 flex items-center justify-center cursor-pointer bg-transparent border-0 outline-none disabled:opacity-25 disabled:pointer-events-none text-slate-300 hover:text-white shrink-0"
           title="Zoom Out (−)"
           aria-label="Zoom out"
         >
