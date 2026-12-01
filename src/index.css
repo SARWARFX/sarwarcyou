@@ -27,12 +27,12 @@
 
 @theme {
   --font-ubuntu: 'Ubuntu', sans-serif;
-  --font-sans: 'Science Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-serif: 'Science Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-science-gothic: 'Science Gothic', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
-  --font-brand: 'Science Gothic', sans-serif;
-  --font-display: 'Science Gothic', sans-serif;
+  --font-sans: 'Firjar', 'Science Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Firjar', 'Science Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-science-gothic: 'Firjar', 'Science Gothic', sans-serif;
+  --font-mono: 'Firjar', 'Science Gothic', sans-serif;
+  --font-brand: 'Firjar', 'Science Gothic', sans-serif;
+  --font-display: 'Firjar', 'Science Gothic', sans-serif;
   --font-michroma: 'Science Gothic', sans-serif;
   --font-archivo-black: 'Science Gothic', sans-serif;
   --font-roboto: 'Science Gothic', sans-serif;
@@ -103,11 +103,11 @@
   }
 }
 
-/* Zero default outline & tap highlights & global Science Gothic typography */
+/* Zero default outline & tap highlights & global Firjar typography */
 *, *::before, *::after {
   outline: none !important;
   -webkit-tap-highlight-color: transparent !important;
-  font-family: 'Science Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-family: 'Firjar', 'Science Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 
 *, *:focus, *:focus-visible {
@@ -115,11 +115,11 @@
 }
 
 button, input, select, textarea, div, span, p, h1, h2, h3, h4, h5, h6 {
-  font-family: 'Science Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-family: 'Firjar', 'Science Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 
 code, pre, kbd, samp, .font-mono, .font-mono * {
-  font-family: 'JetBrains Mono', monospace !important;
+  font-family: 'Firjar', 'Science Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 
 /* Media Cards: Clean minimal borders */
