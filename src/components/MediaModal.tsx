@@ -730,6 +730,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({
       e.preventDefault();
       setAnimationClass('');
       isMouseDown = true;
+      currentScale = scaleRef.current;
       dragStartX = e.clientX;
       dragStartY = e.clientY;
       startPanX = positionRef.current.x;
@@ -766,6 +767,9 @@ export const MediaModal: React.FC<MediaModalProps> = ({
       e.preventDefault();
       lastGestureTimeRef.current = Date.now();
       setAnimationClass('');
+      currentScale = scaleRef.current;
+      posX = positionRef.current.x;
+      posY = positionRef.current.y;
 
       const delta = -e.deltaY * 0.002;
       const nextScale = Math.min(Math.max(currentScale + delta, 1.0), 4.5);
