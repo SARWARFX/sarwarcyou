@@ -57,7 +57,7 @@ jobs:
           except Exception as e:
               print("No existing manifest found on HF, starting fresh.")
 
-          # 2. List all files in stream-vault
+          # 2. List all files in stream-directory
           all_files = list_repo_files(repo_id=REPO_ID, repo_type="dataset", token=hf_token)
           video_extensions = ('.mp4', '.mov', '.mkv', '.webm', '.avi')
           pending_videos = [
