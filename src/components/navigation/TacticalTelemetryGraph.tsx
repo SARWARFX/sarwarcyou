@@ -153,7 +153,7 @@ export const TacticalTelemetryGraph: React.FC<TacticalTelemetryGraphProps> = ({
             >
               <span
                 className={`font-firjar ${
-                  isLarge ? 'text-[10px] sm:text-[11.5px]' : 'text-[9px] sm:text-[10px]'
+                  isLarge ? 'text-[11px] sm:text-[12.5px]' : 'text-[10px] sm:text-[11px]'
                 } font-bold tracking-tight whitespace-nowrap leading-none transition-colors duration-150 ${
                   day.isPeak
                     ? 'text-[#38bdf8]'
@@ -217,7 +217,7 @@ export const TacticalTelemetryGraph: React.FC<TacticalTelemetryGraphProps> = ({
           <div className="flex flex-col items-center gap-0.5">
             <span
               className={`font-firjar ${
-                isLarge ? 'text-[11.5px] sm:text-[13px]' : 'text-[10px] sm:text-[11px]'
+                isLarge ? 'text-[12.5px] sm:text-[14px]' : 'text-[11px] sm:text-[12px]'
               } font-bold transition-colors duration-150 ${
                 isSelected
                   ? 'text-[#38bdf8] font-extrabold'

@@ -1248,7 +1248,7 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
             {offlineBrowsing && (
               <span
                 onClick={triggerOpenOfflineModal}
-                className="text-[11px] sm:text-[12px] font-mono font-bold tracking-[0.14em] uppercase text-[#ef4444] animate-pulse shrink-0 cursor-pointer select-none"
+                className="text-[13px] sm:text-[14px] font-mono font-bold tracking-[0.14em] uppercase text-[#ef4444] animate-pulse shrink-0 cursor-pointer select-none"
                 title="Browsing in Offline Mode (Click to open network dialog)"
                 style={{ borderRadius: 0 }}
               >

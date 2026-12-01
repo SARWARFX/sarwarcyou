@@ -101,14 +101,14 @@ export const DiurnalPhase24hSummary: React.FC<DiurnalPhase24hSummaryProps> = ({
       {/* Sleek Sub-Header with Selected Day & Total Time */}
       <div className="w-full max-w-xl sm:max-w-2xl flex items-center justify-between px-2 mb-2 sm:mb-3">
         <span
-          className="text-[10.5px] sm:text-[12px] font-bold tracking-[0.1em] text-[#38bdf8]"
+          className="text-[12.5px] sm:text-[14px] font-bold tracking-[0.1em] text-[#38bdf8]"
           style={{ textShadow: '0 0 8px rgba(56, 189, 248, 0.5)' }}
         >
           <span className="uppercase">{dayData.dayTitle}</span>
           <span className="text-white/40 mx-1.5 font-normal">//</span>
           <span>{dayData.formattedDate}</span>
         </span>
-        <span className="text-[10.5px] sm:text-[12px] font-bold tracking-wider text-white/90">
+        <span className="text-[12.5px] sm:text-[14px] font-bold tracking-wider text-white/90">
           {dayData.timeFormatted} TOTAL
         </span>
       </div>
@@ -150,7 +150,7 @@ export const DiurnalPhase24hSummary: React.FC<DiurnalPhase24hSummaryProps> = ({
             >
               {/* Time count on top */}
               <span
-                className={`text-[9px] sm:text-[10.5px] font-bold leading-none tracking-tight whitespace-nowrap transition-colors duration-150 ${textColor}`}
+                className={`text-[10px] sm:text-[11.5px] font-bold leading-none tracking-tight whitespace-nowrap transition-colors duration-150 ${textColor}`}
                 style={{
                   fontFamily: "'Science Gothic', sans-serif",
                   textShadow: isPeak
@@ -187,7 +187,7 @@ export const DiurnalPhase24hSummary: React.FC<DiurnalPhase24hSummaryProps> = ({
               {/* Short Label & Window */}
               <div className="flex flex-col items-center text-center leading-none mt-1">
                 <span
-                  className={`text-[8.5px] sm:text-[9.5px] font-bold tracking-tight uppercase ${
+                  className={`text-[9.5px] sm:text-[10.5px] font-bold tracking-tight uppercase ${
                     isPeak ? 'text-[#38bdf8]' : 'text-white/80'
                   }`}
                   style={{ fontFamily: "'Science Gothic', sans-serif" }}

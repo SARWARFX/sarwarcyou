@@ -123,7 +123,7 @@ export const CyberSearchBar: React.FC<CyberSearchBarProps> = ({
         placeholder="Search"
         autoComplete="off"
         spellCheck="false"
-        className="font-firjar w-full bg-transparent text-[12.5px] sm:text-[13px] font-medium text-white placeholder:text-[#64748b] group-hover:placeholder:text-white/60 tracking-normal outline-none border-none p-0 focus:ring-0 transition-colors"
+        className="font-firjar w-full bg-transparent text-[14px] sm:text-[15.5px] font-medium text-white placeholder:text-[#64748b] group-hover:placeholder:text-white/60 tracking-normal outline-none border-none p-0 focus:ring-0 transition-colors"
         style={{
           borderRadius: 0,
           fontFamily: "'Firjar', 'Science Gothic', sans-serif !important",
@@ -135,7 +135,7 @@ export const CyberSearchBar: React.FC<CyberSearchBarProps> = ({
         <button
           type="button"
           onClick={handleClear}
-          className="font-firjar text-[#64748b] hover:text-[#ef4444] text-[11px] font-bold shrink-0 p-0.5 bg-transparent border-0 cursor-pointer outline-none transition-colors"
+          className="font-firjar text-[#64748b] hover:text-[#ef4444] text-[13px] font-bold shrink-0 p-0.5 bg-transparent border-0 cursor-pointer outline-none transition-colors"
           title="Clear Search"
           style={{ borderRadius: 0, fontFamily: "'Firjar', 'Science Gothic', sans-serif !important" }}
         >
