@@ -57,6 +57,13 @@ export const MediaModal: React.FC<MediaModalProps> = ({
   const [pos, setPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isTransitioning, setIsTransitioning] = useState<boolean>(false);
   const [animationClass, setAnimationClass] = useState<string>('animate-picasa-open');
+  const [leavingSlide, setLeavingSlide] = useState<{
+    url: string;
+    title: string;
+    direction: 'next' | 'prev';
+    key: number;
+  } | null>(null);
+  const leavingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const scaleRef = useRef<number>(1);
   const positionRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -158,9 +165,30 @@ export const MediaModal: React.FC<MediaModalProps> = ({
     }
   }, []);
 
+  const triggerLeavingSlide = useCallback((direction: 'next' | 'prev', prevItem?: StageMediaItem) => {
+    if (leavingTimerRef.current) {
+      clearTimeout(leavingTimerRef.current);
+      leavingTimerRef.current = null;
+    }
+    const rawUrl = prevItem?.url || '';
+    if (rawUrl) {
+      setLeavingSlide({
+        url: getMediaUrl(rawUrl.replace(/^http:\/\//i, 'https://')),
+        title: prevItem?.title || '',
+        direction,
+        key: Date.now(),
+      });
+      leavingTimerRef.current = setTimeout(() => {
+        setLeavingSlide(null);
+        leavingTimerRef.current = null;
+      }, 340);
+    }
+  }, []);
+
   const goToNext = useCallback(() => {
     if (items && items.length > 0 && activeIdx < items.length - 1) {
       const next = activeIdx + 1;
+      triggerLeavingSlide('next', items[activeIdx]);
       setAnimationClass('animate-photo-slide-next');
       setActiveIdx(next);
       _onIndexChange?.(next);
@@ -172,11 +200,12 @@ export const MediaModal: React.FC<MediaModalProps> = ({
         updateBrowserUrl(getMediaPageUrl(items[next], 'photographs'), true);
       }
     }
-  }, [items, activeIdx, _onIndexChange, resetZoom]);
+  }, [items, activeIdx, _onIndexChange, resetZoom, triggerLeavingSlide]);
 
   const goToPrev = useCallback(() => {
     if (items && items.length > 0 && activeIdx > 0) {
       const prev = activeIdx - 1;
+      triggerLeavingSlide('prev', items[activeIdx]);
       setAnimationClass('animate-photo-slide-prev');
       setActiveIdx(prev);
       _onIndexChange?.(prev);
@@ -188,11 +217,12 @@ export const MediaModal: React.FC<MediaModalProps> = ({
         updateBrowserUrl(getMediaPageUrl(items[prev], 'photographs'), true);
       }
     }
-  }, [items, activeIdx, _onIndexChange, resetZoom]);
+  }, [items, activeIdx, _onIndexChange, resetZoom, triggerLeavingSlide]);
 
   useEffect(() => {
     return () => {
       if (singleTapTimerRef.current) clearTimeout(singleTapTimerRef.current);
+      if (leavingTimerRef.current) clearTimeout(leavingTimerRef.current);
     };
   }, []);
 
@@ -1081,6 +1111,22 @@ export const MediaModal: React.FC<MediaModalProps> = ({
         }}
         className="relative z-30 w-full h-full flex items-center justify-center pointer-events-auto overflow-hidden select-none"
       >
+        {leavingSlide && (
+          <img
+            key={`leaving-${leavingSlide.key}`}
+            src={leavingSlide.url}
+            alt={leavingSlide.title}
+            onAnimationEnd={() => setLeavingSlide(null)}
+            style={{
+              maxHeight: '92vh',
+              maxWidth: '94vw',
+            }}
+            className={`absolute pointer-events-none select-none touch-none object-contain will-change-transform rounded-none drop-shadow-[0_20px_45px_rgba(0,0,0,0.9)] ${
+              leavingSlide.direction === 'next' ? 'animate-photo-slide-out-left' : 'animate-photo-slide-out-right'
+            }`}
+            draggable={false}
+          />
+        )}
         <img
           key={currentItem?.id || activeUrl || activeIdx}
           ref={imgRef}
