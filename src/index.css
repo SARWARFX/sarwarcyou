@@ -746,75 +746,67 @@ html, body, #root {
   -webkit-backface-visibility: hidden;
 }
 
-/* Native File Manager / Gallery Photo Carousel Slide Transitions */
+/* Editorial Filmstrip Gap Photo Slide Transitions (Option 6) */
 @keyframes photoSlideNext {
   0% {
-    opacity: 0.4;
-    transform: translate3d(100vw, 0, 0);
+    transform: translate3d(calc(100vw + 18px), 0, 0);
   }
   100% {
-    opacity: 1;
     transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes photoSlideOutLeft {
   0% {
-    opacity: 1;
     transform: translate3d(0, 0, 0);
   }
   100% {
-    opacity: 0.4;
-    transform: translate3d(-100vw, 0, 0);
+    transform: translate3d(calc(-100vw - 18px), 0, 0);
   }
 }
 
 @keyframes photoSlidePrev {
   0% {
-    opacity: 0.4;
-    transform: translate3d(-100vw, 0, 0);
+    transform: translate3d(calc(-100vw - 18px), 0, 0);
   }
   100% {
-    opacity: 1;
     transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes photoSlideOutRight {
   0% {
-    opacity: 1;
     transform: translate3d(0, 0, 0);
   }
   100% {
-    opacity: 0.4;
-    transform: translate3d(100vw, 0, 0);
+    transform: translate3d(calc(100vw + 18px), 0, 0);
   }
 }
 
 .animate-photo-slide-next {
-  animation: photoSlideNext 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  will-change: transform, opacity;
+  animation: photoSlideNext 340ms cubic-bezier(0.25, 1, 0.5, 1) forwards;
+  will-change: transform;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
 
 .animate-photo-slide-out-left {
-  animation: photoSlideOutLeft 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  will-change: transform, opacity;
+  animation: photoSlideOutLeft 340ms cubic-bezier(0.25, 1, 0.5, 1) forwards;
+  will-change: transform;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
 
 .animate-photo-slide-prev {
-  animation: photoSlidePrev 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  will-change: transform, opacity;
+  animation: photoSlidePrev 340ms cubic-bezier(0.25, 1, 0.5, 1) forwards;
+  will-change: transform;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
 
 .animate-photo-slide-out-right {
-  animation: photoSlideOutRight 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  will-change: transform, opacity;
+  animation: photoSlideOutRight 340ms cubic-bezier(0.25, 1, 0.5, 1) forwards;
+  will-change: transform;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
