@@ -3,7 +3,7 @@ import { setBrowsingOffline, registerOpenOfflineModal } from '../../utils/offlin
 
 export type NetworkType = 'offline' | 'cellular' | 'wifi';
 
-function getNetworkType(): NetworkType {
+export function getNetworkType(): NetworkType {
   if (typeof navigator === 'undefined') return 'wifi';
   if (!navigator.onLine) return 'offline';
   const conn =
@@ -13,6 +13,32 @@ function getNetworkType(): NetworkType {
   if (!conn) return 'wifi';
   if (conn.saveData === true || conn.type === 'cellular') return 'cellular';
   return 'wifi';
+}
+
+export function useNetworkType(): NetworkType {
+  const [networkType, setNetworkType] = useState<NetworkType>(() => getNetworkType());
+
+  useEffect(() => {
+    const update = () => setNetworkType(getNetworkType());
+    window.addEventListener('online', update);
+    window.addEventListener('offline', update);
+    const conn =
+      (navigator as any).connection ||
+      (navigator as any).mozConnection ||
+      (navigator as any).webkitConnection;
+    if (conn && conn.addEventListener) {
+      conn.addEventListener('change', update);
+    }
+    return () => {
+      window.removeEventListener('online', update);
+      window.removeEventListener('offline', update);
+      if (conn && conn.removeEventListener) {
+        conn.removeEventListener('change', update);
+      }
+    };
+  }, []);
+
+  return networkType;
 }
 
 /**

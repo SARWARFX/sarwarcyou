@@ -24,6 +24,7 @@ import { VideoClipsCinemaTheater } from './VideoClipsCinemaTheater';
 import { BandhobiSlidingFeaturedPhotos } from './BandhobiSlidingFeaturedPhotos';
 import { DeepDiurnalTelemetryView } from '../telemetry/DeepDiurnalTelemetryView';
 import { CyberSearchBar } from '../navigation/CyberSearchBar';
+import { useNetworkType } from '../common/NetworkStatusDialog';
 import { searchWebImages } from '../../services/imageSearchService';
 import {
   isBrowsingOffline,
@@ -325,6 +326,7 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
   }>({ isOpen: false, path: '' });
 
   const [offlineBrowsing, setOfflineBrowsing] = useState<boolean>(() => isBrowsingOffline());
+  const networkType = useNetworkType();
   const [isInstallDialogOpen, setIsInstallDialogOpen] = useState(false);
   const [appStandalone, setAppStandalone] = useState(() => isStandalone());
 
@@ -1237,6 +1239,48 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
         {/* Left: Search Bar (replaces Logo) + Offline Indicator */}
         <div className="flex flex-col gap-2.5 sm:gap-4 shrink-0 max-w-full">
           <div className="flex items-center gap-2 sm:gap-5 max-w-full">
+            {/* Network Status Icon (Left of Search Icon: shown only on Mobile Data or Offline) */}
+            {networkType === 'cellular' && (
+              <span
+                className="shrink-0 flex items-center text-amber-400 select-none"
+                title="Connected to Mobile Data (Metered)"
+                aria-label="Mobile Data Connection"
+              >
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                  <rect x="2" y="15" width="3.5" height="6" rx="0.75" />
+                  <rect x="7.5" y="11" width="3.5" height="10" rx="0.75" />
+                  <rect x="13" y="7" width="3.5" height="14" rx="0.75" />
+                  <rect x="18.5" y="3" width="3.5" height="18" rx="0.75" />
+                </svg>
+              </span>
+            )}
+            {networkType === 'offline' && (
+              <span
+                onClick={triggerOpenOfflineModal}
+                className="shrink-0 flex items-center text-[#ef4444] cursor-pointer select-none"
+                title="No Internet Connection (Click to open network dialog)"
+                aria-label="No Internet Connection"
+              >
+                <svg
+                  className="w-4 h-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <line x1="2" y1="2" x2="22" y2="22" />
+                  <path d="M8.5 16.5a5 5 0 0 1 7 0" />
+                  <path d="M2 8.82a15 15 0 0 1 4.17-2.65" />
+                  <path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76" />
+                  <path d="M16.85 11.25a10 10 0 0 1 2.22 1.68" />
+                  <path d="M5 13a10 10 0 0 1 5.24-2.76" />
+                  <circle cx="12" cy="20" r="1" fill="currentColor" stroke="none" />
+                </svg>
+              </span>
+            )}
+
             {/* Universal Search Bar in Top-Left Header */}
             <CyberSearchBar
               onSearch={handleWebImageSearch}
