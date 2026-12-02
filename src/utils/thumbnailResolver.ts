@@ -73,29 +73,7 @@ export function extractHfRelativePath(urlOrPath: string): string {
   return normalizeRepoPath(rawClean);
 }
 
-export interface VideoPathInfo {
-  relPath: string;
-  parentDir: string;
-  fileName: string;
-  stem: string;
-}
-
-/**
- * Parses video path info with robust handling of decoded/encoded characters.
- */
-export function parseVideoPathInfo(urlOrPath: string): VideoPathInfo | null {
-  const relPath = extractHfRelativePath(urlOrPath);
-  if (!relPath || relPath.startsWith('.thumbnails/') || relPath.startsWith('thumbnails/')) return null;
-
-  const lastSlash = relPath.lastIndexOf('/');
-  const parentDir = lastSlash > 0 ? relPath.substring(0, lastSlash) : '';
-  const fileName = lastSlash >= 0 ? relPath.substring(lastSlash + 1) : relPath;
-  const stem = fileName.replace(/\.[^/.]+$/, '');
-
-  return { relPath, parentDir, fileName, stem };
-}
-
-// In-memory manifest cache fetched directly from the Hugging Face dataset storage / CDN
+// In-memory manifest cache fetched directly from the dataset storage / CDN
 let hfManifestMap: Record<string, string> = {};
 let hfNormalizedMap: Record<string, string> = {};
 let isManifestFetching = false;
@@ -268,33 +246,4 @@ export function getAnticipatedThumbnailUrls(urlOrPath?: string): string[] {
   if (!urlOrPath) return [];
   const thumb = resolveStaticVideoThumbnail(urlOrPath);
   return thumb ? [thumb] : [];
-}
-
-/**
- * Returns single pre-generated 30% WebP thumbnail URL as an array.
- */
-export function getVideoThumbnails(
-  itemOrPath?: string | StageMediaItem | HfMediaItem | { url?: string; path?: string; thumbnails?: string[]; type?: string }
-): string[] {
-  if (!itemOrPath) return [];
-  const thumb = resolveStaticVideoThumbnail(itemOrPath);
-  return thumb ? [thumb] : [];
-}
-
-export function getAnticipatedThumbnailUrlsWithExt(urlOrPath?: string): string[] {
-  return getAnticipatedThumbnailUrls(urlOrPath);
-}
-
-export function resolveMultiFrameThumbnails(
-  item?: StageMediaItem | HfMediaItem | { url?: string; path?: string; thumbnails?: string[]; type?: string }
-): string[] {
-  if (!item) return [];
-  const thumb = resolveStaticVideoThumbnail(item);
-  return thumb ? [thumb] : [];
-}
-
-export function resolveMultiFrameThumbnailsExt(
-  item?: StageMediaItem | HfMediaItem | { url?: string; path?: string; thumbnails?: string[]; type?: string }
-): string[] {
-  return resolveMultiFrameThumbnails(item);
 }
