@@ -9,8 +9,6 @@ import type { StageMediaItem } from '../types';
 
 const CLOUDFLARE_SEARCH_ENDPOINTS = [
   ...(typeof window !== 'undefined' ? [`${window.location.origin}/api/search`] : ['/api/search']),
-  'https://search.msnfx9.workers.dev/search',
-  'https://searchbox.msnfx9.workers.dev/search',
 ];
 
 async function fetchFromDdgWorker(query: string, signal?: AbortSignal): Promise<StageMediaItem[]> {

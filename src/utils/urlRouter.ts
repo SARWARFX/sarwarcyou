@@ -1278,8 +1278,8 @@ export function getMediaPageUrl(
   const rawCandidate = (item.path || item.url || item.id || item.name || '').split('?')[0].split('#')[0].trim();
   let cleanPath = rawCandidate
     .replace(/^https?:\/\/huggingface\.co\/datasets\/[^/]+\/[^/]+\/(?:resolve|raw|tree)\/main\//i, '')
-    .replace(/^https?:\/\/(?:media-proxy\.msnfx9\.workers\.dev|media\.sarwar\.cyou)\//i, '')
     .replace(/^https?:\/\/[^/]+\/media\//i, '')
+    .replace(/^\/media\/+/i, '')
     .replace(/^\/+/, '');
 
   try {

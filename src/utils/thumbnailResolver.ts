@@ -44,18 +44,12 @@ export function extractHfRelativePath(urlOrPath: string): string {
     clean = clean.split('/resolve/main/')[1] || clean;
   } else if (typeof window !== 'undefined' && clean.includes(`${window.location.origin}/media/`)) {
     clean = clean.split(`${window.location.origin}/media/`)[1] || clean;
-  } else if (clean.includes('media-proxy.msnfx9.workers.dev/')) {
-    clean = clean.split('media-proxy.msnfx9.workers.dev/')[1] || clean;
-  } else if (clean.includes('media.sarwar.cyou/')) {
-    clean = clean.split('media.sarwar.cyou/')[1] || clean;
+  } else if (clean.startsWith('/media/')) {
+    clean = clean.replace(/^\/media\/+/i, '');
   } else if (clean.startsWith('http://') || clean.startsWith('https://')) {
     try {
       const parsed = new URL(clean);
-      if (
-        (typeof window !== 'undefined' && parsed.origin === window.location.origin && parsed.pathname.startsWith('/media/')) ||
-        parsed.hostname === 'media-proxy.msnfx9.workers.dev' ||
-        parsed.hostname === 'media.sarwar.cyou'
-      ) {
+      if (typeof window !== 'undefined' && parsed.origin === window.location.origin && parsed.pathname.startsWith('/media/')) {
         clean = parsed.pathname.replace(/^\/media\/+/i, '').replace(/^\/+/, '');
       } else {
         const parts = parsed.pathname.split('/resolve/main/');
@@ -199,8 +193,6 @@ export function resolveStaticVideoThumbnail(
       if (
         /^https?:\/\//i.test(poster) &&
         !(typeof window !== 'undefined' && poster.startsWith(`${window.location.origin}/media/`)) &&
-        !poster.includes('media-proxy.msnfx9.workers.dev') &&
-        !poster.includes('media.sarwar.cyou') &&
         !poster.includes('huggingface.co')
       ) {
         return poster;
@@ -222,8 +214,6 @@ export function resolveStaticVideoThumbnail(
   if (
     /^https?:\/\//i.test(raw) &&
     !(typeof window !== 'undefined' && raw.startsWith(`${window.location.origin}/media/`)) &&
-    !raw.includes('media-proxy.msnfx9.workers.dev') &&
-    !raw.includes('media.sarwar.cyou') &&
     !raw.includes('huggingface.co')
   ) {
     return raw;

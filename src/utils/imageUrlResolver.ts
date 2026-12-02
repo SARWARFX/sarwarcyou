@@ -224,7 +224,7 @@ export const MEDIA_CDN_BASE =
   typeof window !== 'undefined' ? `${window.location.origin}/media` : '/media';
 
 const isMediaProxyHost = (url: string): boolean => {
-  if (url.includes('media-proxy.msnfx9.workers.dev') || url.includes('media.sarwar.cyou')) {
+  if (url.startsWith('/media/')) {
     return true;
   }
   if (typeof window !== 'undefined' && url.startsWith(`${window.location.origin}/media/`)) {
@@ -279,10 +279,10 @@ export function getRawMediaUrl(relativePath?: string | null): string {
   // Strip Hugging Face dataset base URL if present
   path = path.replace(/^https?:\/\/huggingface\.co\/datasets\/[^/]+\/[^/]+\/(?:resolve|raw|tree)\/main\//i, '');
   // Strip media proxy base URL if already prefixed
-  path = path.replace(/^https?:\/\/(?:media-proxy\.msnfx9\.workers\.dev|media\.sarwar\.cyou)\//i, '');
   if (typeof window !== 'undefined' && path.startsWith(`${window.location.origin}/media/`)) {
     path = path.slice(`${window.location.origin}/media/`.length);
   }
+  path = path.replace(/^\/media\/+/i, '');
 
   const normalized = normalizeRepoPath(path);
   const cleanPath = deduplicatePathSegments(normalized.replace(/^\/+/, ''));
@@ -343,10 +343,10 @@ export function getDirectHfVideoUrl(
   }
 
   path = path.replace(/^https?:\/\/huggingface\.co\/datasets\/[^/]+\/[^/]+\/(?:resolve|raw|tree)\/main\//i, '');
-  path = path.replace(/^https?:\/\/(?:media-proxy\.msnfx9\.workers\.dev|media\.sarwar\.cyou)\//i, '');
   if (typeof window !== 'undefined' && path.startsWith(`${window.location.origin}/media/`)) {
     path = path.slice(`${window.location.origin}/media/`.length);
   }
+  path = path.replace(/^\/media\/+/i, '');
 
   const normalized = normalizeRepoPath(path);
   const cleanPath = normalized.replace(/^\/+/, '');
@@ -456,10 +456,8 @@ export function getThumbnailUrl(
     clean = clean.split('/resolve/main/')[1] || clean;
   } else if (typeof window !== 'undefined' && clean.includes(`${window.location.origin}/media/`)) {
     clean = clean.split(`${window.location.origin}/media/`)[1] || clean;
-  } else if (clean.includes('media-proxy.msnfx9.workers.dev/')) {
-    clean = clean.split('media-proxy.msnfx9.workers.dev/')[1] || clean;
-  } else if (clean.includes('media.sarwar.cyou/')) {
-    clean = clean.split('media.sarwar.cyou/')[1] || clean;
+  } else if (clean.startsWith('/media/')) {
+    clean = clean.replace(/^\/media\/+/i, '');
   }
 
   try { clean = decodeURIComponent(clean); } catch {}
