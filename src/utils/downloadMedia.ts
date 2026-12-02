@@ -11,23 +11,6 @@ import { getMediaUrl } from './imageUrlResolver';
 export { applyWatermarkAndDownload, getMediaUrl };
 
 /**
- * Sanitise a raw filename or URL path into a clean, filesystem-safe name.
- */
-export function sanitiseFilename(raw: string): string {
-  let name = raw.split('/').pop() || raw;
-  name = name.split('?')[0].split('#')[0];
-  try {
-    name = decodeURIComponent(name);
-  } catch {
-    /* leave as-is */
-  }
-  name = name.replace(/%20/g, ' ');
-  name = name.replace(/[/\\:*?"<>|]+/g, '_');
-  name = name.replace(/\s+/g, '_').trim();
-  return name || 'media_file';
-}
-
-/**
  * Formats media filenames into `[ActualHFName]_streaming-site.pages.dev.[ext]` convention.
  */
 export function formatVaultFilename(
@@ -56,11 +39,6 @@ export function formatVaultFilename(
 
   const cleanExt = (ext.replace(/^\./, '') || (mediaType === 'photo' ? 'jpg' : 'mp4')).toLowerCase();
   return `${base}_streaming-site.pages.dev.${cleanExt}`;
-}
-
-// Backwards-compatible alias for existing callers
-export function formatBrandedVideoFilename(rawTitle?: string, ext = 'mp4'): string {
-  return formatVaultFilename(rawTitle, 'clip', ext);
 }
 
 /**

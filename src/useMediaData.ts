@@ -90,85 +90,9 @@ export function setCachedCatalog(catalog: HfMediaCatalog): void {
 }
 
 /**
- * Helper to normalize directory keys for resilient lookup (supports decoded and raw).
+ * Parses raw items from the catalog API into a structured HfMediaCatalog.
  */
-export function normalizeKey(str: string): string {
-  let res = str.replace(/^\/+/, '');
-  try {
-    res = decodeURIComponent(res);
-  } catch {
-    // leave as is
-  }
-  return res.toLowerCase().trim();
-}
-
-export interface CommitInfo {
-  date: number;
-  id?: string;
-  title?: string;
-}
-
-export function extractCommitMetadata(commits: any[]): Map<string, CommitInfo> {
-  const metadata = new Map<string, CommitInfo>();
-  if (!Array.isArray(commits)) return metadata;
-
-  for (const c of commits) {
-    if (!c || !c.date) continue;
-    const timestamp = new Date(c.date).getTime();
-    if (isNaN(timestamp) || timestamp <= 0) continue;
-    const info: CommitInfo = { date: timestamp, id: c.id, title: c.title };
-
-    const combinedText = `${c.title || ''}\n${c.message || ''}`;
-
-    // 1. Direct file matches: (Photographs|Video Clips|REALTube|Clips|Images|Shorts)/...ext
-    const fileMatches = combinedText.matchAll(
-      /((?:Photographs|Video Clips|REALTube|Clips|Images|Shorts)\/[^\r\n()]+\.(?:mp4|mov|mkv|webm|avi|jpg|jpeg|png|webp|avif))/gi
-    );
-    for (const m of fileMatches) {
-      const matched = m[1].trim().replace(/^\/+/, '');
-      const filename = matched.split('/').pop()?.trim() || matched;
-      if (!metadata.has(matched.toLowerCase())) {
-        metadata.set(matched.toLowerCase(), info);
-      }
-      if (!metadata.has(filename.toLowerCase())) {
-        metadata.set(filename.toLowerCase(), info);
-      }
-    }
-
-    // 2. Folder mentions (e.g. Photographs/Images 2027 or Video Clips/Clips 2027)
-    const folderMatches = combinedText.matchAll(
-      /((?:Photographs|Video Clips|REALTube|Clips|Images|Shorts)\/[a-zA-Z0-9_\s]+(?:\/[a-zA-Z0-9_\s]+)?)/gi
-    );
-    for (const m of folderMatches) {
-      const folderKey = m[1].trim().toLowerCase().replace(/^\/+|\/+$/g, '');
-      if (folderKey && !metadata.has(folderKey)) {
-        metadata.set(folderKey, info);
-      }
-    }
-
-    // 3. Simple upload / moved filename pattern
-    const uploadMatches = combinedText.matchAll(
-      /(?:Upload|optimize|manifest|Moved|add|delete|remove)\s*[:\-]?\s*\(?([^\r\n()]+\.(?:mp4|mov|mkv|webm|avi|jpg|jpeg|png|webp|avif))/gi
-    );
-    for (const m of uploadMatches) {
-      const fname = m[1].trim();
-      const filename = fname.split('/').pop()?.trim() || fname;
-      if (!metadata.has(filename.toLowerCase())) {
-        metadata.set(filename.toLowerCase(), info);
-      }
-    }
-  }
-
-  return metadata;
-}
-
-/**
- * Parses raw items from the Hugging Face Tree API into a structured HfMediaCatalog.
- */
-export function parseTreeToCatalog(
-  tree: HfTreeItem[],
-  commitMetadata?: Map<string, CommitInfo>
-): HfMediaCatalog {
+export function parseTreeToCatalog(tree: HfTreeItem[]): HfMediaCatalog {
   const clips: HfMediaItem[] = [];
   const shorts: HfMediaItem[] = [];
   const images: HfMediaItem[] = [];
@@ -187,25 +111,10 @@ export function parseTreeToCatalog(
     let lastCommit = item.lastCommit;
     let itemDate: number | undefined;
 
-    // 1. Prefer exact per-file lastCommit.date returned by Hugging Face tree?expand=true
+    // 1. Prefer exact per-file lastCommit.date returned by tree?expand=true
     if (lastCommit?.date) {
       const parsed = new Date(lastCommit.date).getTime();
       if (!isNaN(parsed) && parsed > 0) itemDate = parsed;
-    }
-
-    // 2. Fallback to exact file-level commit history match if tree item lacked lastCommit
-    if (!itemDate) {
-      const commitInfo =
-        commitMetadata?.get(path.toLowerCase()) ||
-        commitMetadata?.get(name.toLowerCase());
-      if (commitInfo) {
-        itemDate = commitInfo.date;
-        lastCommit = {
-          date: new Date(commitInfo.date).toISOString(),
-          id: commitInfo.id,
-          title: commitInfo.title,
-        };
-      }
     }
 
     if (!itemDate) {

@@ -360,46 +360,6 @@ export function getDirectHfVideoUrl(
   return `${MEDIA_CDN_BASE}/${encodedPath}`;
 }
 
-export function getDirectImageUrl(
-  item: { id?: string; url?: string; thumbnail?: string; type?: string; posterUrl?: string; poster?: string },
-  _index = 0
-): string {
-  if (!item) return '';
-
-  // Google Drive asset check first
-  const fileId = extractDriveFileId(item.id, item.url, item.thumbnail);
-  if (fileId) {
-    return `https://lh3.googleusercontent.com/d/${fileId}`;
-  }
-
-  const target = item.thumbnail || item.url || '';
-  if (!target) return '';
-
-  // Video items: resolve poster thumbnail through proxy
-  if (isVideoExtension(target) || isVideoExtension(item.id) || item.type === 'video') {
-    const posterTarget = item.poster || item.posterUrl || item.thumbnail || '';
-    if (posterTarget && !isVideoExtension(posterTarget)) {
-      return getMediaUrl(posterTarget);
-    }
-    const rawVideoPath = item.url || item.id || target;
-    const cleanRaw = rawVideoPath.split('?')[0].split('#')[0];
-    const base = cleanRaw.replace(/\.(mp4|mov|webm|mkv|avi|m4v)$/i, '');
-    if (base) {
-      return getMediaUrl(`Thumbnails/${base}.webp`);
-    }
-    return '';
-  }
-
-  // Standard external HTTP/HTTPS images that are NOT on Hugging Face / media CDN
-  if (/^https?:\/\//i.test(target) && !target.includes('huggingface.co') && !isMediaProxyHost(target)) {
-    const rawThumb = ensureHttps(target);
-    return ensureHttps(rawThumb).replace(/\/u\/\d+\/d\//, '/d/').replace(/=w\d+/, '');
-  }
-
-  // Route photo through Cloudflare Worker edge proxy
-  return getMediaUrl(target);
-}
-
 /**
  * Resolves static WebP thumbnail URL for any media item or path,
  * correctly mapping all subfolders under "Shorts" ("Shorts Classic", "Shorts 2027", etc.).

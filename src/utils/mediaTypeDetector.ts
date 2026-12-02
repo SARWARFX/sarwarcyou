@@ -58,29 +58,6 @@ export function isPhotoExtension(urlOrPath?: string | null): boolean {
  * - If file extension is a photo format (.jpg, .jpeg, .png, .webp, .gif, .avif) -> 'image'
  * - Does NOT fall back to 'image' for videos in image folders.
  */
-export function determineMediaType(
-  urlOrPath?: string | null,
-  declaredType?: string
-): 'video' | 'image' {
-  if (!urlOrPath) {
-    return declaredType === 'video' ? 'video' : 'image';
-  }
-  if (isVideoExtension(urlOrPath)) {
-    return 'video';
-  }
-  if (isPhotoExtension(urlOrPath)) {
-    return 'image';
-  }
-  // Secondary check on declared type if extension is absent
-  return declaredType === 'video' ? 'video' : 'image';
-}
-
-/**
- * Encodes a single path segment safely:
- * - Decodes first to prevent double-encoding (%20 -> %2520)
- * - Encodes via encodeURIComponent (handling [, ], spaces, #, &, +, ?)
- * - Encodes parentheses ( and ) to %28 and %29 to prevent CDN/parser breakage
- */
 export function safeEncodePathSegment(segment: string): string {
   if (!segment) return '';
   let decoded = segment;
@@ -92,18 +69,6 @@ export function safeEncodePathSegment(segment: string): string {
   return encodeURIComponent(decoded)
     .replace(/\(/g, '%28')
     .replace(/\)/g, '%29');
-}
-
-/**
- * Encodes a relative Hugging Face path, segment by segment.
- */
-export function safeEncodeHfPath(path: string): string {
-  if (!path) return '';
-  const clean = path.replace(/^\/+/, '');
-  return clean
-    .split('/')
-    .map(safeEncodePathSegment)
-    .join('/');
 }
 
 /**

@@ -133,7 +133,6 @@ export const BANDHOBI_FEATURED_PHOTO_FILENAMES: string[] = [
   'FAV_Anamika4.jpg',
   'FAV_Drthrinaislam.jpg',
 ];
-export const BANDHOBI_FEATURED_PHOTO_KEYS = BANDHOBI_FEATURED_PHOTO_FILENAMES;
 
 export const PillarBarGate: React.FC<PillarBarGateProps> = ({
   items,
