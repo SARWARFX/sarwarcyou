@@ -1,84 +1,166 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 export interface InitializingArchiveLoaderProps {
-  progress: number; // 0 to 100
+  progress?: number;
   scheme?: 'blue' | 'red'; // 'blue' for tab switching, 'red' for page switching
   className?: string;
 }
 
 /**
- * Standard High-Tech Text-as-Slider Loading Screen:
- * - Tab switching: Blue Color Scheme (Electric Blue & Sky Cyan with moving gradient)
- * - Page switching: Red Color Scheme (Crimson & Rose Red with moving gradient)
- * - Zero boxes, zero outlines, zero background
- * - Text color wipes left-to-right as progress advances 0% -> 100%
- * - Guaranteed reach to the very right edge of 'ARCHIVE'
+ * Dead-center viewport loading indicator with 5 randomized static-position animations:
+ * - Tab switching (`scheme="blue"`): Electric Blue & Sky Cyan
+ * - Page switching (`scheme="red"`): Crimson & Rose Red
+ * - Always locked at the exact middle point of the screen (`fixed inset-0 flex items-center justify-center`)
  */
 export const InitializingArchiveLoader: React.FC<InitializingArchiveLoaderProps> = ({
-  progress,
   scheme = 'blue',
   className = '',
 }) => {
+  const [variant] = useState<number>(() => Math.floor(Math.random() * 5));
   const isRed = scheme === 'red';
-  const clamped = Math.max(0, Math.min(100, progress));
 
-  // Logo Brand Colors: Blue vs Red
-  const accentColor = isRed ? '#ef4444' : '#38bdf8';
-  const gradStyle = isRed
-    ? {
-        backgroundImage: 'linear-gradient(90deg, #ef4444 0%, #f43f5e 35%, #fb7185 70%, #ef4444 100%)',
-        backgroundSize: '200% auto',
-      }
-    : {
-        backgroundImage: 'linear-gradient(90deg, #38bdf8 0%, #3b82f6 35%, #60a5fa 70%, #38bdf8 100%)',
-        backgroundSize: '200% auto',
-      };
-
-  const laserShadow = isRed
-    ? '2px 0 12px rgba(239,68,68,0.95), 4px 0 20px rgba(244,63,94,0.6)'
-    : '2px 0 12px rgba(56,189,248,0.95), 4px 0 20px rgba(59,130,246,0.6)';
-
-  const textShadowGlow = isRed
-    ? '0 0 12px rgba(239,68,68,0.85), 0 0 24px rgba(244,63,94,0.5)'
-    : '0 0 12px rgba(56,189,248,0.85), 0 0 24px rgba(59,130,246,0.5)';
+  const primary = isRed ? '#ef4444' : '#38bdf8';
+  const secondary = isRed ? '#f43f5e' : '#3b82f6';
+  const glow = isRed ? 'rgba(239, 68, 68, 0.55)' : 'rgba(56, 189, 248, 0.55)';
+  const coreBg = isRed ? '#ffe4e6' : '#e0f2fe';
 
   return (
     <div
-      className={`relative inline-block font-bold uppercase select-none text-base sm:text-lg md:text-xl tracking-[0.22em] whitespace-nowrap ${className}`}
-      style={{ fontFamily: "'Science Gothic', sans-serif" }}
+      className={`fixed inset-0 z-[120] flex items-center justify-center pointer-events-none select-none ${className}`}
     >
-      {/* Base Layer: Initial two-color dimmed state */}
-      <div className="opacity-25 transition-opacity duration-300">
-        <span className="text-white">INITIALIZING </span>
-        <span style={{ color: accentColor }}>ARCHIVE</span>
-      </div>
-
-      {/* Active Progress Layer: Fills in glowing brand colors from left to the very right edge */}
-      <div
-        className="absolute inset-y-0 left-0 overflow-hidden transition-[width] duration-300 ease-out"
-        style={{
-          width: `${clamped}%`,
-          borderRight: clamped < 100 ? `2px solid ${accentColor}` : 'none',
-          boxShadow: clamped < 100 ? laserShadow : 'none',
-        }}
-      >
-        <div className="whitespace-nowrap flex items-center">
-          <span className="text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.75)]">
-            INITIALIZING&nbsp;
-          </span>
-          <span
-            className="animate-brand-grad-move inline-block"
+      {/* Variant 0 (Option 1): Dual Orbital Ring (No Text) */}
+      {variant === 0 && (
+        <div className="relative w-14 h-14 flex items-center justify-center">
+          <div
+            className="absolute inset-0 rounded-full border-2 border-transparent"
             style={{
-              ...gradStyle,
+              borderTopColor: primary,
+              borderRightColor: isRed ? 'rgba(239,68,68,0.25)' : 'rgba(56,189,248,0.25)',
+              filter: `drop-shadow(0 0 8px ${glow})`,
+              animation: 'svLoaderSpin 1.2s linear infinite',
+            }}
+          />
+          <div
+            className="absolute inset-[10px] rounded-full border-2 border-transparent"
+            style={{
+              borderBottomColor: secondary,
+              borderLeftColor: isRed ? 'rgba(244,63,94,0.3)' : 'rgba(59,130,246,0.3)',
+              animation: 'svLoaderSpinRev 0.85s linear infinite',
+            }}
+          />
+          <div
+            className="w-2 h-2 rounded-full"
+            style={{
+              backgroundColor: coreBg,
+              boxShadow: `0 0 12px ${primary}`,
+              animation: 'svLoaderPulseCore 1.2s ease-in-out infinite',
+            }}
+          />
+        </div>
+      )}
+
+      {/* Variant 1 (Option 2): 5-Bar Laser Equalizer (No Text) */}
+      {variant === 1 && (
+        <div className="flex items-center gap-[5px] h-[30px]">
+          {[0, 0.12, 0.24, 0.36, 0.48].map((delay, idx) => (
+            <span
+              key={idx}
+              className="w-[3px] h-[10px] rounded-full"
+              style={{
+                background: isRed
+                  ? 'linear-gradient(180deg, #fda4af, #dc2626)'
+                  : 'linear-gradient(180deg, #7dd3fc, #2563eb)',
+                boxShadow: `0 0 10px ${glow}`,
+                animation: `svLoaderEq 1s ease-in-out ${delay}s infinite`,
+              }}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Variant 2 (Option 3): Diamond Aperture Pulse (No Text) */}
+      {variant === 2 && (
+        <div className="relative w-11 h-11 flex items-center justify-center">
+          <div
+            className="absolute inset-0 rounded-[10px]"
+            style={{
+              border: `1px solid ${primary}`,
+              animation: 'svLoaderPingDiamond 1.5s cubic-bezier(0, 0, 0.2, 1) infinite',
+            }}
+          />
+          <div
+            className="absolute inset-1 rounded-lg"
+            style={{
+              border: `2px solid ${primary}`,
+              boxShadow: `0 0 14px ${glow}, inset 0 0 10px ${
+                isRed ? 'rgba(239,68,68,0.2)' : 'rgba(56,189,248,0.2)'
+              }`,
+              animation: 'svLoaderBreatheDiamond 1.5s ease-in-out infinite',
+            }}
+          />
+        </div>
+      )}
+
+      {/* Variant 3 (Option 4): Shimmer Wordmark + Hairline Sweep */}
+      {variant === 3 && (
+        <div className="flex flex-col items-center gap-2.5">
+          <div
+            className="text-sm sm:text-base font-bold tracking-[0.14em] lowercase whitespace-nowrap"
+            style={{
+              fontFamily: "'Science Gothic', 'Inter', sans-serif",
+              backgroundImage: isRed
+                ? 'linear-gradient(90deg, #64748b 0%, #ef4444 35%, #ffffff 50%, #f43f5e 65%, #64748b 100%)'
+                : 'linear-gradient(90deg, #64748b 0%, #38bdf8 35%, #ffffff 50%, #3b82f6 65%, #64748b 100%)',
+              backgroundSize: '220% auto',
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
-              filter: `drop-shadow(${textShadowGlow})`,
+              filter: `drop-shadow(0 0 10px ${
+                isRed ? 'rgba(239,68,68,0.45)' : 'rgba(56,189,248,0.45)'
+              })`,
+              animation: 'svLoaderShimmer 2s linear infinite',
             }}
           >
-            ARCHIVE
+            streaming-site.pages.dev
+          </div>
+          <div className="w-[96px] h-[2px] rounded-full overflow-hidden bg-white/10 relative">
+            <div
+              className="absolute inset-y-0 left-0 w-[45%] rounded-full"
+              style={{
+                background: isRed
+                  ? 'linear-gradient(90deg, transparent, #ef4444, #ffffff)'
+                  : 'linear-gradient(90deg, transparent, #38bdf8, #ffffff)',
+                boxShadow: `0 0 10px ${primary}`,
+                animation: 'svLoaderSlideBar 1.1s ease-in-out infinite',
+              }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Variant 4 (Option 5): Minimal Pulse Dot + Split Address */}
+      {variant === 4 && (
+        <div className="flex items-center gap-2.5 text-xs sm:text-sm font-semibold tracking-[0.08em] whitespace-nowrap">
+          <span
+            className="w-2 h-2 rounded-full shrink-0"
+            style={{
+              backgroundColor: primary,
+              boxShadow: `0 0 12px ${primary}`,
+              animation: 'svLoaderPulseCore 1s ease-in-out infinite',
+            }}
+          />
+          <span>
+            <span className="text-white">streaming-site</span>
+            <span
+              style={{
+                color: primary,
+                textShadow: `0 0 12px ${glow}`,
+              }}
+            >
+              .pages.dev
+            </span>
           </span>
         </div>
-      </div>
+      )}
     </div>
   );
 };
