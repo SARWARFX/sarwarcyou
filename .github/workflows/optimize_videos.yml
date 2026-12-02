@@ -20,7 +20,7 @@ jobs:
 
       - name: Install Dependencies
         run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg
+          sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
           pip install huggingface_hub
 
       - name: Run Video Optimization Pipeline
@@ -83,9 +83,18 @@ jobs:
                   local_output = os.path.join(TEMP_OUTPUT_DIR, video_rel_path)
                   os.makedirs(os.path.dirname(local_output), exist_ok=True)
 
-                  # FFmpeg specs: CRF 18, preset fast, GOP 48 (2s keyframes), +faststart, AAC 128k
+                  # FFmpeg specs: CRF 18, preset fast, GOP 48 (2s keyframes), +faststart, AAC 128k, subtle bottom-right watermark
+                  drawtext_filter = (
+                      "drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:"
+                      "text='streaming-site.pages.dev':"
+                      "fontcolor=white@0.88:"
+                      "fontsize=max(12\\,min(w*0.015\\,24)):"
+                      "box=1:boxcolor=black@0.42:boxborderw=5:"
+                      "x=w-tw-max(12\\,w*0.02):y=h-th-max(12\\,h*0.02)"
+                  )
                   cmd = [
                       "ffmpeg", "-y", "-i", local_input,
+                      "-vf", drawtext_filter,
                       "-c:v", "libx264", "-crf", "18", "-preset", "fast",
                       "-g", "48", "-keyint_min", "48", "-sc_threshold", "0",
                       "-movflags", "+faststart",
