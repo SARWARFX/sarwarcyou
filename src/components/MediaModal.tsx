@@ -191,7 +191,11 @@ export const MediaModal: React.FC<MediaModalProps> = ({
       setAnimationClass('animate-photo-slide-next');
       setActiveIdx(next);
       _onIndexChange?.(next);
-      resetZoom();
+      scaleRef.current = 1;
+      positionRef.current = { x: 0, y: 0 };
+      setScale(1);
+      setPos({ x: 0, y: 0 });
+      setIsTransitioning(false);
       setRotation(0);
       rotationRef.current = 0;
       if (items[next]) {
@@ -199,7 +203,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({
         updateBrowserUrl(getMediaPageUrl(items[next], 'photographs'), true);
       }
     }
-  }, [items, activeIdx, _onIndexChange, resetZoom, triggerLeavingSlide]);
+  }, [items, activeIdx, _onIndexChange, triggerLeavingSlide]);
 
   const goToPrev = useCallback(() => {
     if (items && items.length > 0 && activeIdx > 0) {
@@ -208,7 +212,11 @@ export const MediaModal: React.FC<MediaModalProps> = ({
       setAnimationClass('animate-photo-slide-prev');
       setActiveIdx(prev);
       _onIndexChange?.(prev);
-      resetZoom();
+      scaleRef.current = 1;
+      positionRef.current = { x: 0, y: 0 };
+      setScale(1);
+      setPos({ x: 0, y: 0 });
+      setIsTransitioning(false);
       setRotation(0);
       rotationRef.current = 0;
       if (items[prev]) {
@@ -216,7 +224,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({
         updateBrowserUrl(getMediaPageUrl(items[prev], 'photographs'), true);
       }
     }
-  }, [items, activeIdx, _onIndexChange, resetZoom, triggerLeavingSlide]);
+  }, [items, activeIdx, _onIndexChange, triggerLeavingSlide]);
 
   useEffect(() => {
     return () => {
@@ -227,6 +235,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({
 
   const [prevPropKey, setPrevPropKey] = useState({ propCurrentIndex, isOpen });
   if (prevPropKey.propCurrentIndex !== propCurrentIndex || prevPropKey.isOpen !== isOpen) {
+    const justOpened = prevPropKey.isOpen !== isOpen && isOpen;
     setPrevPropKey({ propCurrentIndex, isOpen });
     setActiveIdx(propCurrentIndex);
     scaleRef.current = 1;
@@ -235,7 +244,7 @@ export const MediaModal: React.FC<MediaModalProps> = ({
     setPos({ x: 0, y: 0 });
     setRotation(0);
     rotationRef.current = 0;
-    if (isOpen) {
+    if (justOpened) {
       setAnimationClass('animate-picasa-open');
     }
   }
