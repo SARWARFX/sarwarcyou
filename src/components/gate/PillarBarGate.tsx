@@ -326,6 +326,7 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
   }>({ isOpen: false, path: '' });
 
   const [offlineBrowsing, setOfflineBrowsing] = useState<boolean>(() => isBrowsingOffline());
+  const [showShortcutsNotification, setShowShortcutsNotification] = useState<boolean>(false);
   const networkType = useNetworkType();
   const [isInstallDialogOpen, setIsInstallDialogOpen] = useState(false);
   const [appStandalone, setAppStandalone] = useState(() => isStandalone());
@@ -949,7 +950,16 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
       }
 
       const key = e.key.toLowerCase();
-      if (e.shiftKey && key === 'w') {
+
+      if (showShortcutsNotification) {
+        if (key === 'escape' || key === 'k') {
+          e.preventDefault();
+          setShowShortcutsNotification(false);
+        }
+        return;
+      }
+
+      if (e.key === 'Shift') {
         e.preventDefault();
         if (currentSubfolderList.length > 1) {
           const curIdx = currentSubfolderList.indexOf(currentSubfolder);
@@ -977,6 +987,9 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
       } else if (key === 'g') {
         e.preventDefault();
         handleOpenTelemetryWithDay(0);
+      } else if (key === 'k') {
+        e.preventDefault();
+        setShowShortcutsNotification(true);
       } else if (key in tabKeyMap) {
         e.preventDefault();
         switchTab(tabKeyMap[key]);
@@ -991,6 +1004,7 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
     isClearConfirmOpen,
     isInstallDialogOpen,
     notFoundInfo.isOpen,
+    showShortcutsNotification,
     goToHome,
     switchTab,
     handleOpenTelemetryWithDay,
@@ -1555,6 +1569,52 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
           initialDayIndex={telemetryInitialDay}
           onClose={handleCloseTelemetry}
         />
+      )}
+
+      {/* Keyboard Shortcuts Notification (K) */}
+      {showShortcutsNotification && (
+        <div
+          className="fixed inset-0 z-[150] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 select-none"
+          onClick={() => setShowShortcutsNotification(false)}
+        >
+          <div
+            className="w-full max-w-sm bg-black border border-white/15 p-5 shadow-[0_20px_60px_rgba(0,0,0,0.9)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-3.5">
+              <span className="text-xs font-mono font-bold tracking-[0.18em] uppercase text-[#38bdf8]">
+                KEYBOARD SHORTCUTS
+              </span>
+              <button
+                onClick={() => setShowShortcutsNotification(false)}
+                className="text-xs font-mono text-white/50 hover:text-white cursor-pointer bg-transparent border-0 outline-none p-0"
+              >
+                ESC
+              </button>
+            </div>
+            <div className="space-y-2 text-xs font-mono">
+              {[
+                ['H', 'Home'],
+                ['P', 'Photographs'],
+                ['V', 'Video Clips'],
+                ['S', 'Shorts'],
+                ['B', 'bandhobiz'],
+                ['Shift', 'Switch Page (Current Tab)'],
+                ['C', 'Clear Cache'],
+                ['G', 'Usage Telemetry Graph'],
+                ['/', 'Focus Search'],
+                ['K', 'Toggle Shortcuts'],
+              ].map(([keyLabel, desc]) => (
+                <div key={keyLabel} className="flex items-center justify-between gap-4">
+                  <span className="text-white/70">{desc}</span>
+                  <kbd className="px-2 py-0.5 bg-white/10 border border-white/15 text-[#38bdf8] font-bold tracking-wider">
+                    {keyLabel}
+                  </kbd>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
