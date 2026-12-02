@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { getRolling7DayUsage, getDiurnalPhasesForDay, getLocalDateKey } from '../../utils/usageTelemetry';
+import { PureNeedleClock } from './PureNeedleClock';
 
 export interface DiurnalPhase24hSummaryProps {
   dayIndex?: number; // 0 = Today, 1 = Yesterday, 2 = S, etc.
@@ -113,11 +114,16 @@ export const DiurnalPhase24hSummary: React.FC<DiurnalPhase24hSummaryProps> = ({
         </span>
       </div>
 
-      {/* 8 Columns: 24h Diurnal Categories */}
-      <div
-        className="w-full max-w-xl sm:max-w-2xl grid grid-cols-8 gap-1.5 sm:gap-2.5 items-end px-2"
-        style={{ borderRadius: 0, outline: 'none', border: 'none' }}
-      >
+      {/* Day Needle Clock (Left) + 8-Column 24h Graph (Center) + Night Needle Clock (Right) */}
+      <div className="w-full max-w-5xl flex flex-col md:flex-row items-center justify-center gap-4 md:gap-6 px-2">
+        <div className="hidden md:flex shrink-0">
+          <PureNeedleClock phases={dayData.phases} mode="day" size={140} />
+        </div>
+
+        <div
+          className="w-full max-w-xl sm:max-w-2xl grid grid-cols-8 gap-1.5 sm:gap-2.5 items-end"
+          style={{ borderRadius: 0, outline: 'none', border: 'none' }}
+        >
         {DIURNAL_CATEGORIES_24.map((cat, idx) => {
           const mins = dayData.phases[idx] || 0;
           const heightPct = mins > 0 ? Math.max(16, Math.round((mins / dayData.maxPhase) * 100)) : 6;
@@ -204,6 +210,17 @@ export const DiurnalPhase24hSummary: React.FC<DiurnalPhase24hSummaryProps> = ({
             </div>
           );
         })}
+        </div>
+
+        <div className="hidden md:flex shrink-0">
+          <PureNeedleClock phases={dayData.phases} mode="night" size={140} />
+        </div>
+
+        {/* Mobile / Compact: Day (Left) & Night (Right) clocks side-by-side below the 24h bars */}
+        <div className="flex md:hidden items-center justify-center gap-6 pt-1">
+          <PureNeedleClock phases={dayData.phases} mode="day" size={112} />
+          <PureNeedleClock phases={dayData.phases} mode="night" size={112} />
+        </div>
       </div>
     </div>
   );

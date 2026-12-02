@@ -5,6 +5,7 @@ import {
   getLocalDateKey,
 } from '../../utils/usageTelemetry';
 import { hapticMedium } from '../../utils/hapticsManager';
+import { PureNeedleClock } from './PureNeedleClock';
 
 export interface DeepDiurnalTelemetryViewProps {
   onClose: () => void;
@@ -198,8 +199,13 @@ export const DeepDiurnalTelemetryView: React.FC<DeepDiurnalTelemetryViewProps> =
           </span>
         </div>
 
-        {/* 8 Columns: Time on top -> Pillar Bar -> Time-to-Time Window at Bottom */}
-        <div className="diurnal-grid grid grid-cols-8 gap-1 sm:gap-2.5 md:gap-3.5 items-end w-full pb-0.5">
+        {/* Day Needle Clock (Left) + 8-Column 24h Graph (Center) + Night Needle Clock (Right) */}
+        <div className="w-full flex flex-col md:flex-row items-center justify-center gap-4 md:gap-7">
+          <div className="hidden md:flex shrink-0">
+            <PureNeedleClock phases={activeDay?.phasesMins || []} mode="day" size={156} />
+          </div>
+
+          <div className="diurnal-grid grid grid-cols-8 gap-1 sm:gap-2.5 md:gap-3.5 items-end flex-1 w-full pb-0.5">
           {DIURNAL_WINDOWS_24.map((cat, idx) => {
             const mins = activeDay?.phasesMins[idx] || 0;
             const heightPct =
@@ -275,6 +281,17 @@ export const DeepDiurnalTelemetryView: React.FC<DeepDiurnalTelemetryViewProps> =
               </div>
             );
           })}
+          </div>
+
+          <div className="hidden md:flex shrink-0">
+            <PureNeedleClock phases={activeDay?.phasesMins || []} mode="night" size={156} />
+          </div>
+
+          {/* Mobile / Compact: Day (Left) & Night (Right) clocks side-by-side */}
+          <div className="flex md:hidden items-center justify-center gap-6 pt-1">
+            <PureNeedleClock phases={activeDay?.phasesMins || []} mode="day" size={116} />
+            <PureNeedleClock phases={activeDay?.phasesMins || []} mode="night" size={116} />
+          </div>
         </div>
       </div>
 
