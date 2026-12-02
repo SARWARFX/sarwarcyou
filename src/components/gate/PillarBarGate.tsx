@@ -936,7 +936,7 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
     if (typeof window === 'undefined') return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
-      if (isModalOpen || showTelemetry || isClearConfirmOpen || isInstallDialogOpen || notFoundInfo.isOpen) return;
+      if (isModalOpen || isClearConfirmOpen || isInstallDialogOpen || notFoundInfo.isOpen) return;
 
       const target = e.target as HTMLElement | null;
       if (
@@ -950,6 +950,14 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
       }
 
       const key = e.key.toLowerCase();
+
+      if (showTelemetry) {
+        if (key === 'g' || key === 'escape') {
+          e.preventDefault();
+          handleCloseTelemetry();
+        }
+        return;
+      }
 
       if (showShortcutsNotification) {
         if (key === 'escape' || key === 'k') {
@@ -1008,6 +1016,7 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
     goToHome,
     switchTab,
     handleOpenTelemetryWithDay,
+    handleCloseTelemetry,
     currentSubfolderList,
     currentSubfolder,
     handleSelectSubfolder,
@@ -1574,11 +1583,20 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
       {/* Keyboard Shortcuts Notification (K) */}
       {showShortcutsNotification && (
         <div
-          className="fixed inset-0 z-[150] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 select-none"
+          className="fixed inset-0 z-[99999] bg-black/45 backdrop-blur-[10px] flex items-center justify-center p-4 select-none"
+          style={{ borderRadius: 0, outline: 'none', border: 'none' }}
           onClick={() => setShowShortcutsNotification(false)}
         >
           <div
-            className="w-full max-w-sm bg-black border border-white/15 p-5 shadow-[0_20px_60px_rgba(0,0,0,0.9)]"
+            className="w-full max-w-sm p-6 sm:p-7 shadow-[0_30px_80px_rgba(0,0,0,0.75)] animate-scale-in"
+            style={{
+              borderRadius: 0,
+              outline: 'none',
+              border: 'none',
+              background: 'rgba(10, 14, 23, 0.58)',
+              backdropFilter: 'blur(24px)',
+              WebkitBackdropFilter: 'blur(24px)',
+            }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-3.5">

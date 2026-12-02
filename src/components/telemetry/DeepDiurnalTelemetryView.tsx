@@ -151,27 +151,30 @@ export const DeepDiurnalTelemetryView: React.FC<DeepDiurnalTelemetryViewProps> =
           handleClose();
         }
       }}
-      className={`fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 select-none cursor-pointer overflow-hidden ${
+      className={`fixed inset-0 z-[99999] bg-black/45 backdrop-blur-[10px] flex items-center justify-center p-3 sm:p-5 select-none cursor-pointer overflow-hidden ${
         isClosing ? 'animate-holo-backdrop-out' : 'animate-holo-backdrop-in'
       }`}
       style={{
         borderRadius: 0,
         outline: 'none',
         border: 'none',
-        WebkitBackdropFilter: 'blur(16px)',
-        backdropFilter: 'blur(16px)',
+        WebkitBackdropFilter: 'blur(10px)',
+        backdropFilter: 'blur(10px)',
       }}
       title="Click outside graph to close"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`diurnal-modal-box w-full max-w-4xl max-h-[96dvh] bg-[#06080e]/95 backdrop-blur-2xl border border-white/[0.12] shadow-[0_24px_80px_rgba(0,0,0,0.85)] flex flex-col relative overflow-y-auto no-scrollbar cursor-default ${
+        className={`diurnal-modal-box w-full max-w-4xl max-h-[96dvh] p-6 sm:p-7 shadow-[0_30px_80px_rgba(0,0,0,0.75)] flex flex-col relative overflow-y-auto no-scrollbar cursor-default ${
           isClosing ? 'animate-holo-beam-close' : 'animate-holo-beam-open'
         }`}
         style={{
           borderRadius: 0,
           outline: 'none',
           border: 'none',
+          background: 'rgba(10, 14, 23, 0.58)',
+          backdropFilter: 'blur(24px)',
+          WebkitBackdropFilter: 'blur(24px)',
           fontFamily: "'Science Gothic', sans-serif",
         }}
       >
