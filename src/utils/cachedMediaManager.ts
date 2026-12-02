@@ -20,9 +20,9 @@ export interface StorageQuotaInfo {
   isConstrainedDevice: boolean;
 }
 
-const STORAGE_KEY = 'sarwar_cached_media_vault_v1';
-const CLEARED_FLAG_KEY = 'sarwar_cache_cleared';
-const CACHE_NAME = 'sarwar-media-cache-v1';
+const STORAGE_KEY = 'sv_cached_media_vault_v1';
+const CLEARED_FLAG_KEY = 'sv_cache_cleared';
+const CACHE_NAME = 'sv-media-cache-v1';
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024 * 1024) {

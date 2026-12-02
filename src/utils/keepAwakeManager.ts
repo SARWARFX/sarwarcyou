@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'sarwarcyou_keep_screen_on';
+const STORAGE_KEY = 'sv_keep_screen_on';
 
 let wakeLockSentinel: any = null;
 let isKeepAwakeEnabled = false;

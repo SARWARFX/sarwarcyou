@@ -1339,7 +1339,7 @@ export const CyberVideoPlayer: React.FC<CyberVideoPlayerProps> = ({
             </div>
             <div className="flex justify-between gap-4">
               <span className="text-white/50">STORAGE REPO:</span>
-              <span className="text-neutral-300 truncate max-w-[180px]">SARWARFX/stream-directory</span>
+              <span className="text-neutral-300 truncate max-w-[180px]">edge-vault</span>
             </div>
             <div className="flex flex-col gap-0.5 pt-1 border-t border-white/10">
               <span className="text-white/50 text-[10px]">SOURCE URL:</span>

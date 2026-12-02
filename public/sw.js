@@ -1,5 +1,5 @@
 // Minimal Service Worker for PWA Installation and Shell Resilience
-const CACHE_NAME = 'sarwar-pwa-v1';
+const CACHE_NAME = 'stream-vault-pwa-v1';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

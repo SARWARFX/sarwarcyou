@@ -19,12 +19,12 @@ export type BackgroundAnimationType = typeof ANIMATION_PRESETS[number];
 function getVisitBackgroundAnimation(): BackgroundAnimationType {
   if (typeof window === 'undefined') return 'CONSTELLATION';
   try {
-    const saved = sessionStorage.getItem('sarwar_visit_bg_animation');
+    const saved = sessionStorage.getItem('sv_visit_bg_animation');
     if (saved && ANIMATION_PRESETS.includes(saved as BackgroundAnimationType)) {
       return saved as BackgroundAnimationType;
     }
     const chosen = ANIMATION_PRESETS[Math.floor(Math.random() * ANIMATION_PRESETS.length)];
-    sessionStorage.setItem('sarwar_visit_bg_animation', chosen);
+    sessionStorage.setItem('sv_visit_bg_animation', chosen);
     return chosen;
   } catch {
     return 'CONSTELLATION';

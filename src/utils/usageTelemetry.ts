@@ -20,9 +20,9 @@ export interface TelemetrySummary {
   maxVal: number; // Backwards-compatibility alias
 }
 
-const STORAGE_KEY = 'sarwarcyou_usage_telemetry_v1';
-const TIME_STORAGE_KEY = 'sarwarcyou_time_telemetry_v1';
-export const DIURNAL_STORAGE_KEY = 'sarwarcyou_diurnal_telemetry_v1';
+const STORAGE_KEY = 'sv_usage_telemetry_v1';
+const TIME_STORAGE_KEY = 'sv_time_telemetry_v1';
+export const DIURNAL_STORAGE_KEY = 'sv_diurnal_telemetry_v1';
 
 export type DiurnalPhaseId =
   | 'midnight'

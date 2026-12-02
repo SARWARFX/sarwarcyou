@@ -4,7 +4,7 @@ import {
   getMediaUrl,
   getThumbnailUrl,
   getImageUrl,
-  HF_RESOLVE_BASE,
+  MEDIA_CDN_BASE,
   sanitizePath,
   deduplicatePathSegments,
 } from './imageUrlResolver';
@@ -155,8 +155,8 @@ export function loadHfThumbnailManifest(): Promise<Record<string, string>> {
       return hfManifestMap;
     })
     .catch(() => {
-      // 2. Direct fallback to Hugging Face dataset resolve endpoint
-      return fetch(`${HF_RESOLVE_BASE}/thumbnails.json`)
+      // 2. Fallback to proxied thumbnails.json
+      return fetch(`${MEDIA_CDN_BASE}/thumbnails.json`)
         .then((res) => (res.ok ? res.json() : null))
         .then((data) => {
           if (data && typeof data === 'object') {

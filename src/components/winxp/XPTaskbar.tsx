@@ -97,7 +97,7 @@ export const XPTaskbar: React.FC<XPTaskbarProps> = ({
             </div>
             <div className="flex flex-col">
               <span className="font-bold text-sm tracking-wide drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
-                Sarwar C You
+                Stream Vault
               </span>
               <span className="text-[11px] text-blue-100">Windows XP Luna Edition</span>
             </div>

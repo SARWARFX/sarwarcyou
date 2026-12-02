@@ -4,7 +4,7 @@ export interface RecentMediaItem extends StageMediaItem {
   openedAt: number;
 }
 
-const STORAGE_KEY = 'sarwar_recent_history';
+const STORAGE_KEY = 'sv_recent_history';
 const MAX_HISTORY = 24;
 
 export function getRecentHistory(): RecentMediaItem[] {

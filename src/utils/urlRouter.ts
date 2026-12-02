@@ -918,7 +918,7 @@ export interface AppIdRoute {
 /**
  * Storage keys for Tab Refresh Persistence without changing browser URL.
  */
-export const SESSION_STORAGE_ROUTE_KEY = 'sarwarcyou_session_route';
+export const SESSION_STORAGE_ROUTE_KEY = 'sv_session_route';
 
 export function getStoredSessionRoute(): Partial<AppIdRoute> | null {
   if (typeof window === 'undefined') return null;

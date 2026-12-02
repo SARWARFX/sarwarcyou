@@ -3,31 +3,10 @@ import useSWR from 'swr';
 import type { HfMediaCatalog, HfMediaItem } from './types';
 import { FALLBACK_HF_CATALOG } from './data/fallbackData';
 
-export const HF_DATASET_ID = 'SARWARFX/stream-directory';
-export const HF_TREE_API_URL =
-  'https://huggingface.co/api/datasets/SARWARFX/stream-directory/tree/main?recursive=true&expand=true';
-export const HF_RAW_MEDIA_JSON_URL =
-  'https://huggingface.co/datasets/SARWARFX/stream-directory/resolve/main/media.json';
-export const HF_RESOLVE_BASE_URL =
-  'https://huggingface.co/datasets/SARWARFX/stream-directory/resolve/main/';
+export const CATALOG_API_URL = '/api/catalog';
+export const MEDIA_JSON_URL = '/media/media.json';
 
-export const HF_COMMITS_API_URL =
-  'https://huggingface.co/api/datasets/SARWARFX/stream-directory/commits/main?limit=150';
-export const HF_OPTIMIZED_MANIFEST_URL =
-  'https://huggingface.co/datasets/SARWARFX/stream-directory/resolve/main/.optimized_manifest.json';
-export const HF_CLIPS_TREE_API_URL =
-  'https://huggingface.co/api/datasets/SARWARFX/stream-directory/tree/main/Video%20Clips?recursive=true&expand=true';
-export const HF_IMAGES_TREE_API_URL =
-  'https://huggingface.co/api/datasets/SARWARFX/stream-directory/tree/main/Photographs?recursive=true&expand=true';
-export const HF_SHORTS_TREE_API_URL =
-  'https://huggingface.co/api/datasets/SARWARFX/stream-directory/tree/main/Shorts?recursive=true&expand=true';
-export const HF_BANDHOBI_TREE_API_URL =
-  'https://huggingface.co/api/datasets/SARWARFX/stream-directory/tree/main/bandhobiz?recursive=true&expand=true';
-// Backwards-compatibility alias
-export const HF_REALTUBE_TREE_API_URL = HF_BANDHOBI_TREE_API_URL;
-export const HUGGINGFACE_CATALOG_URL = HF_RAW_MEDIA_JSON_URL;
-
-export const CACHE_STORAGE_KEY = 'stream_site_hf_catalog_cache_v7';
+export const CACHE_STORAGE_KEY = 'stream_vault_catalog_cache_v8';
 export const CACHE_TTL_MS = 60 * 1000; // 60 seconds TTL
 
 export interface HfTreeItem {
@@ -296,77 +275,10 @@ export async function fetchWithTimeout(url: string, options: RequestInit = {}, t
 /**
  * Parses the RFC 5988 Link header for rel="next" pagination URL.
  */
-function parseNextLink(linkHeader: string | null): string | null {
-  if (!linkHeader) return null;
-  const match = linkHeader.match(/<([^>]+)>;\s*rel="next"/i);
-  return match ? match[1] : null;
-}
-
-/**
- * Fetches all paginated tree items from a Hugging Face Tree API URL following RFC 5988 Link headers.
- */
-export async function fetchPaginatedTree(startUrl: string, maxPages = 60): Promise<HfTreeItem[]> {
-  const allItems: HfTreeItem[] = [];
-  let currentUrl: string | null = startUrl;
-  let pages = 0;
-
-  while (currentUrl && pages < maxPages) {
-    pages++;
-    try {
-      const res = await fetchWithTimeout(currentUrl, {}, 12000);
-      if (!res.ok) break;
-
-      const data = await res.json();
-      if (Array.isArray(data)) {
-        allItems.push(...data);
-      }
-
-      const linkHeader = res.headers.get('Link') || res.headers.get('link');
-      currentUrl = parseNextLink(linkHeader);
-    } catch {
-      break;
-    }
-  }
-
-  return allItems;
-}
-
-/**
- * Fetches all media category trees in parallel (skipping Thumbnails/ bloat) with full pagination.
- */
-export async function fetchAllTreeItems(): Promise<HfTreeItem[]> {
-  const results = await Promise.allSettled([
-    fetchPaginatedTree(HF_CLIPS_TREE_API_URL, 30),
-    fetchPaginatedTree(HF_IMAGES_TREE_API_URL, 60),
-    fetchPaginatedTree(HF_SHORTS_TREE_API_URL, 30),
-    fetchPaginatedTree(HF_BANDHOBI_TREE_API_URL, 30),
-  ]);
-
-  const seen = new Set<string>();
-  const combined: HfTreeItem[] = [];
-
-  for (const res of results) {
-    if (res.status === 'fulfilled' && Array.isArray(res.value)) {
-      for (const item of res.value) {
-        if (item?.path && !seen.has(item.path)) {
-          seen.add(item.path);
-          combined.push(item);
-        }
-      }
-    }
-  }
-
-  if (combined.length > 0) {
-    return combined;
-  }
-
-  return fetchPaginatedTree(HF_TREE_API_URL, 60);
-}
-
 /**
  * Multi-tier non-blocking catalog resolver:
  * 1. sessionStorage cache (< 60s)
- * 2. Parallel dynamic fetch (Tree API with Link pagination + Commits metadata + raw media.json)
+ * 2. /api/catalog server-side proxy (or /media/media.json fallback)
  * 3. Instant bundled fallback data (guaranteed zero hang)
  */
 export async function fetchDynamicCatalog(forceBypassCache = false): Promise<HfMediaCatalog> {
@@ -378,90 +290,41 @@ export async function fetchDynamicCatalog(forceBypassCache = false): Promise<HfM
     }
   }
 
-  // 2. Parallel dynamic discovery with no-store caching
+  // 2. Fetch catalog via our server-side /api/catalog proxy (falls back to /media/media.json)
   try {
-    const [treeResult, commitsResult, mediaJsonResult] = await Promise.allSettled([
-      fetchAllTreeItems(),
-      fetchWithTimeout(HF_COMMITS_API_URL, {}, 4000).then(async (res) => {
-        if (!res.ok) throw new Error(`HF commits HTTP ${res.status}`);
-        return await res.json();
-      }),
-      fetchWithTimeout(HF_RAW_MEDIA_JSON_URL, {}, 4000).then(async (res) => {
-        if (!res.ok) throw new Error(`HF media.json HTTP ${res.status}`);
-        return await res.json();
-      }),
-    ]);
-
-    // Extract real-time commit metadata (upload timestamps & commit messages)
-    let commitMetadata = new Map<string, CommitInfo>();
-    if (commitsResult.status === 'fulfilled' && Array.isArray(commitsResult.value)) {
-      commitMetadata = extractCommitMetadata(commitsResult.value);
-    }
-
-    // Tier A: Tree API items if fulfilled
-    let treeItems: HfTreeItem[] = [];
-    if (treeResult.status === 'fulfilled' && Array.isArray(treeResult.value) && treeResult.value.length > 0) {
-      treeItems = treeResult.value;
-    }
-
-    // Safety fallback: if root tree was truncated (< 500 items), fetch subtrees in parallel
-    if (treeItems.length > 0 && treeItems.length < 500) {
-      try {
-        const [clipsSub, imagesSub, shortsSub, realtubeSub] = await Promise.allSettled([
-          fetchWithTimeout(HF_CLIPS_TREE_API_URL, {}, 3000).then((r) => (r.ok ? r.json() : [])),
-          fetchWithTimeout(HF_IMAGES_TREE_API_URL, {}, 3000).then((r) => (r.ok ? r.json() : [])),
-          fetchWithTimeout(HF_SHORTS_TREE_API_URL, {}, 3000).then((r) => (r.ok ? r.json() : [])),
-          fetchWithTimeout(HF_REALTUBE_TREE_API_URL, {}, 3000).then((r) => (r.ok ? r.json() : [])),
-        ]);
-        const seen = new Set(treeItems.map((x) => x.path));
-        for (const sub of [clipsSub, imagesSub, shortsSub, realtubeSub]) {
-          if (sub.status === 'fulfilled' && Array.isArray(sub.value)) {
-            for (const it of sub.value) {
-              if (it && it.path && !seen.has(it.path)) {
-                treeItems.push(it);
-                seen.add(it.path);
-              }
-            }
-          }
+    const catalogRes = await fetchWithTimeout(CATALOG_API_URL, {}, 8000);
+    if (catalogRes.ok) {
+      const payload = await catalogRes.json();
+      const treeItems: HfTreeItem[] = Array.isArray(payload?.items)
+        ? payload.items
+        : Array.isArray(payload)
+          ? payload
+          : [];
+      if (treeItems.length > 0) {
+        const parsed = parseTreeToCatalog(treeItems);
+        if (parsed.images.length > 0 || parsed.clips.length > 0 || parsed.shorts.length > 0) {
+          setCachedCatalog(parsed);
+          return parsed;
         }
-      } catch {
-        // Continue with available tree items
       }
     }
 
-    if (treeItems.length > 0) {
-      const parsed = parseTreeToCatalog(treeItems, commitMetadata);
-      if (parsed.images.length > 0 || parsed.clips.length > 0 || parsed.shorts.length > 0) {
-        setCachedCatalog(parsed);
-        return parsed;
-      }
-    }
-
-    // Tier B: Raw media.json if tree failed
-    if (mediaJsonResult.status === 'fulfilled' && mediaJsonResult.value) {
-      const rawData = mediaJsonResult.value;
+    // Tier B: Proxy media.json if /api/catalog returned empty or non-OK
+    const mediaRes = await fetchWithTimeout(MEDIA_JSON_URL, {}, 4000);
+    if (mediaRes.ok) {
+      const rawData = await mediaRes.json();
       if (Array.isArray(rawData.images) || Array.isArray(rawData.clips) || Array.isArray(rawData.shorts)) {
         const enrichItem = (x: HfMediaItem): HfMediaItem => {
           const rawPath = x.path || x.name || '';
           const path = normalizeRepoPath(rawPath);
           const name = x.name || path.split('/').pop() || '';
-          const cInfo =
-            commitMetadata.get(path.toLowerCase()) ||
-            commitMetadata.get(name.toLowerCase());
-          let date = cInfo ? cInfo.date : x.date;
-          if (!date) {
-            date = extractTimestampFromPath(name);
-          }
-          const lastCommit = cInfo
-            ? { date: new Date(cInfo.date).toISOString(), title: cInfo.title, id: cInfo.id }
-            : x.lastCommit;
+          const date = x.date || extractTimestampFromPath(name);
           return {
             ...x,
             path,
             name,
             url: buildHfMediaUrl(path),
             date,
-            lastCommit,
           };
         };
 

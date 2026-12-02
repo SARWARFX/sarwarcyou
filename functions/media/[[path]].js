@@ -7,12 +7,19 @@ export async function onRequest(context) {
   }
 
   const url = new URL(request.url);
-  const cleanPath = decodeURIComponent(url.pathname).replace(/^\/media\/+/i, "");
+  const queryPath = url.searchParams.get("path");
+  const cleanPath = queryPath
+    ? queryPath.replace(/^\/+/, "")
+    : decodeURIComponent(url.pathname).replace(/^\/media\/+/i, "");
   if (!cleanPath) {
     return new Response("Missing path", { status: 400 });
   }
 
-  const hfFileUrl = `https://huggingface.co/datasets/${REPO_ID}/resolve/main/${encodeURI(cleanPath)}`;
+  const encodedPath = cleanPath
+    .split("/")
+    .map((segment) => encodeURIComponent(segment))
+    .join("/");
+  const hfFileUrl = `https://huggingface.co/datasets/${REPO_ID}/resolve/main/${encodedPath}`;
   const forwardHeaders = new Headers();
   const range = request.headers.get("Range");
   if (range) forwardHeaders.set("Range", range);
@@ -29,6 +36,18 @@ export async function onRequest(context) {
   });
 
   const responseHeaders = new Headers(hfRes.headers);
+  for (const key of [...responseHeaders.keys()]) {
+    const lower = key.toLowerCase();
+    if (
+      lower.startsWith("x-hf-") ||
+      lower.startsWith("x-linked-") ||
+      lower === "x-repo-commit" ||
+      lower === "x-xet-hash" ||
+      lower === "x-request-id"
+    ) {
+      responseHeaders.delete(key);
+    }
+  }
   responseHeaders.set("Access-Control-Allow-Origin", "*");
   responseHeaders.set("Accept-Ranges", "bytes");
   responseHeaders.set("Cache-Control", "public, max-age=31536000, immutable");

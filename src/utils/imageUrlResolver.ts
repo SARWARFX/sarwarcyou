@@ -222,7 +222,6 @@ export function encodeMediaPathSegments(path: string): string {
  */
 export const MEDIA_CDN_BASE =
   typeof window !== 'undefined' ? `${window.location.origin}/media` : '/media';
-export const HF_RESOLVE_BASE = 'https://huggingface.co/datasets/SARWARFX/stream-directory/resolve/main';
 
 const isMediaProxyHost = (url: string): boolean => {
   if (url.includes('media-proxy.msnfx9.workers.dev') || url.includes('media.sarwar.cyou')) {
@@ -291,10 +290,14 @@ export function getRawMediaUrl(relativePath?: string | null): string {
 
   const encodedPath = encodeMediaPathSegments(cleanPath);
 
-  // Files containing '#' in their name are routed directly to Hugging Face
-  // because Cloudflare Worker pathname router truncates at '#'
+  // Files containing '#' in their name use ?path= query param
+  // because pathname routers truncate at '#'
   if (cleanPath.includes('#')) {
-    return `${HF_RESOLVE_BASE}/${encodedPath}${versionQuery}`;
+    const queryParts = [`path=${encodeURIComponent(cleanPath)}`];
+    if (versionQuery) {
+      queryParts.push(versionQuery.slice(1));
+    }
+    return `${MEDIA_CDN_BASE}?${queryParts.join('&')}`;
   }
 
   return `${MEDIA_CDN_BASE}/${encodedPath}${versionQuery}`;
@@ -349,8 +352,12 @@ export function getDirectHfVideoUrl(
   const cleanPath = normalized.replace(/^\/+/, '');
   if (!cleanPath) return '';
 
+  if (cleanPath.includes('#')) {
+    return `${MEDIA_CDN_BASE}?path=${encodeURIComponent(cleanPath)}`;
+  }
+
   const encodedPath = encodeMediaPathSegments(cleanPath);
-  return `${HF_RESOLVE_BASE}/${encodedPath}?raw=true`;
+  return `${MEDIA_CDN_BASE}/${encodedPath}`;
 }
 
 export function getDirectImageUrl(

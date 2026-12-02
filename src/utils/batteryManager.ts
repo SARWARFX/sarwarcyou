@@ -37,7 +37,7 @@ const unsupportedReminderListeners = new Set<() => void>();
 let lastNotifiedMilestone: number | null = null;
 let isInitialized = false;
 
-const STORAGE_KEY_LAST_BATTERY_REMINDER = 'sarwarcyou_battery_reminder_time';
+const STORAGE_KEY_LAST_BATTERY_REMINDER = 'sv_battery_reminder_time';
 const REMINDER_INTERVAL_MS = 3 * 60 * 60 * 1000; // 3 hours
 
 function checkUnsupportedReminder(): void {
