@@ -26,19 +26,19 @@ export const StartScreenOverlay: React.FC = () => {
         fadingOut ? 'opacity-0' : 'opacity-100'
       }`}
     >
-      <div className="flex flex-col items-center gap-2.5 px-4">
+      <div className="flex flex-col items-center gap-4 px-4">
         <div
-          className="text-[15px] sm:text-base font-bold text-white lowercase whitespace-nowrap"
+          className="text-xl sm:text-3xl md:text-4xl font-bold text-white lowercase whitespace-nowrap"
           style={{
             fontFamily: "'Science Gothic', 'Inter', sans-serif",
-            textShadow: '0 0 16px rgba(56, 189, 248, 0.65)',
+            textShadow: '0 0 22px rgba(56, 189, 248, 0.7)',
             animation: 'svStartFocusSnap 1.5s ease-in-out forwards',
           }}
         >
           streaming-site.pages.dev
         </div>
         <div
-          className="w-[140px] h-[1.5px]"
+          className="w-[220px] sm:w-[320px] md:w-[380px] h-[2px]"
           style={{
             background: 'linear-gradient(90deg, #38bdf8, #ef4444)',
             animation: 'svStartLineExpand 1.5s ease-in-out forwards',
