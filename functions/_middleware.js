@@ -252,6 +252,198 @@ function buildOfflineHtml(videoIndex) {
 </html>`;
 }
 
+function normalizeGatePath(rawPath) {
+  if (!rawPath || typeof rawPath !== "string") return "";
+  const cleaned = rawPath.trim().replace(/^\/+|\/+$/g, "");
+  return cleaned ? `/${cleaned}` : "";
+}
+
+function timingSafeEqual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string") return false;
+  const maxLen = Math.max(a.length, b.length);
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < maxLen; i++) {
+    diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  }
+  return diff === 0;
+}
+
+async function signGateToken(secret, expMs) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(String(expMs)));
+  const hex = [...new Uint8Array(sig)]
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+  return `${expMs}.${hex}`;
+}
+
+async function verifyGateToken(secret, token) {
+  if (!token || typeof token !== "string") return false;
+  const dot = token.indexOf(".");
+  if (dot <= 0) return false;
+  const expMs = Number(token.slice(0, dot));
+  if (!Number.isFinite(expMs) || expMs < Date.now()) return false;
+  const expected = await signGateToken(secret, expMs);
+  return timingSafeEqual(token, expected);
+}
+
+function getCookie(request, name) {
+  const raw = request.headers.get("Cookie") || "";
+  for (const part of raw.split(";")) {
+    const [k, ...rest] = part.trim().split("=");
+    if (k === name) return rest.join("=");
+  }
+  return "";
+}
+
+function renderGatePage({ unlocked, isHidden, errorMsg = "" }) {
+  const statusClass = isHidden ? "hidden-mode" : "open-mode";
+  const statusText = isHidden ? "HIDDEN (Offline Showcase)" : "OPEN (Website Live)";
+  const nextAction = isHidden ? "open" : "hidden";
+  const btnClass = isHidden ? "btn-unlock" : "btn-lock";
+  const btnLabel = isHidden ? "Unlock Website (Set Open)" : "Lock Website (Set Hidden)";
+
+  const body = unlocked
+    ? `<div class="card">
+        <div class="eyebrow">SITE_KV • HIDE_THE_SITE</div>
+        <h1>Website Visibility</h1>
+        <p class="sub">Tap below to switch your website instantly without logging into Cloudflare.</p>
+        <div class="status-pill ${statusClass}">
+          <span class="dot"></span>
+          <span>${statusText}</span>
+        </div>
+        <form method="POST">
+          <input type="hidden" name="action" value="${nextAction}">
+          <button type="submit" class="btn ${btnClass}">${btnLabel}</button>
+        </form>
+        <form method="POST">
+          <input type="hidden" name="action" value="logout">
+          <button type="submit" class="btn btn-ghost">Lock PIN Screen</button>
+        </form>
+      </div>`
+    : `<div class="card">
+        <div class="eyebrow">Private Control</div>
+        <h1>Enter Access PIN</h1>
+        <p class="sub">Enter your secret PIN to manage website visibility.</p>
+        <form method="POST">
+          <input type="password" name="pin" class="field" placeholder="Enter PIN" autocomplete="off" inputmode="numeric" autofocus required>
+          <div class="error">${errorMsg}</div>
+          <button type="submit" class="btn btn-primary">Continue</button>
+        </form>
+      </div>`;
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>&#8203;</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html,body{
+    width:100%;height:100%;height:100dvh;background:#06070a;color:#f8fafc;
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    display:flex;align-items:center;justify-content:center;padding:20px;
+  }
+  .card{
+    width:100%;max-width:380px;background:#0d1017;
+    border:1px solid rgba(255,255,255,0.09);border-radius:22px;
+    padding:28px 24px;box-shadow:0 24px 60px rgba(0,0,0,0.7);
+  }
+  .eyebrow{font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#64748b;margin-bottom:8px}
+  h1{font-size:20px;font-weight:600;margin-bottom:6px;color:#f1f5f9}
+  .sub{font-size:13px;color:#94a3b8;line-height:1.45;margin-bottom:22px}
+  .field{
+    width:100%;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,0.12);
+    background:#07090e;color:#fff;font-size:16px;letter-spacing:0.12em;outline:none;margin-bottom:12px;
+  }
+  .field:focus{border-color:rgba(96,165,250,0.65)}
+  .btn{
+    width:100%;padding:14px 18px;border-radius:14px;border:none;font-size:15px;font-weight:600;cursor:pointer;
+  }
+  .btn-primary{background:#f8fafc;color:#090b10}
+  .btn-unlock{background:linear-gradient(135deg,#10b981,#059669);color:#fff}
+  .btn-lock{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff}
+  .btn-ghost{
+    margin-top:10px;background:rgba(255,255,255,0.05);color:#cbd5e1;
+    border:1px solid rgba(255,255,255,0.09);font-weight:500;font-size:13px;padding:11px 14px;
+  }
+  .status-pill{
+    display:inline-flex;align-items:center;gap:8px;padding:8px 14px;
+    border-radius:999px;font-size:13px;font-weight:600;margin-bottom:18px;
+  }
+  .status-pill.hidden-mode{background:rgba(239,68,68,0.14);color:#fca5a5;border:1px solid rgba(239,68,68,0.3)}
+  .status-pill.open-mode{background:rgba(16,185,129,0.14);color:#6ee7b7;border:1px solid rgba(16,185,129,0.3)}
+  .dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+  .error{color:#f87171;font-size:12.5px;margin-bottom:12px;min-height:18px}
+</style>
+</head>
+<body>${body}</body>
+</html>`;
+}
+
+async function handleSecretGate(request, env) {
+  const secretPin = typeof env.GATE_PIN === "string" ? env.GATE_PIN.trim() : "";
+  if (!secretPin) {
+    return new Response("Gate PIN not configured", { status: 500 });
+  }
+
+  const cookieName = "__sg_auth";
+  const token = getCookie(request, cookieName);
+  let unlocked = await verifyGateToken(secretPin, token);
+  let setCookieHeader = "";
+  let errorMsg = "";
+
+  if (request.method === "POST") {
+    const form = await request.formData();
+    const action = String(form.get("action") || "");
+    const submittedPin = String(form.get("pin") || "").trim();
+
+    if (action === "logout") {
+      unlocked = false;
+      setCookieHeader = `${cookieName}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`;
+    } else if (!unlocked && submittedPin) {
+      if (timingSafeEqual(submittedPin, secretPin)) {
+        unlocked = true;
+        const expMs = Date.now() + 10 * 60 * 1000;
+        const signed = await signGateToken(secretPin, expMs);
+        setCookieHeader = `${cookieName}=${signed}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600`;
+      } else {
+        errorMsg = "Incorrect PIN.";
+      }
+    } else if (unlocked && (action === "open" || action === "hidden")) {
+      if (env.SITE_KV) {
+        await env.SITE_KV.put("HIDE_THE_SITE", action);
+      } else {
+        errorMsg = "SITE_KV binding is not connected.";
+      }
+    }
+  }
+
+  const isHidden = await checkSiteHidden(env);
+  const headers = new Headers({
+    "Content-Type": "text/html; charset=utf-8",
+    "Cache-Control": "no-store",
+    "X-Robots-Tag": "noindex, nofollow",
+  });
+  if (setCookieHeader) {
+    headers.set("Set-Cookie", setCookieHeader);
+  }
+
+  return new Response(renderGatePage({ unlocked, isHidden, errorMsg }), {
+    status: errorMsg === "Incorrect PIN." ? 403 : 200,
+    headers,
+  });
+}
+
 async function checkSiteHidden(env) {
   if (env.SITE_KV) {
     try {
@@ -267,8 +459,14 @@ async function checkSiteHidden(env) {
 }
 
 export async function onRequest(context) {
+  const url = new URL(context.request.url);
+  const gatePath = normalizeGatePath(context.env.GATE_PATH);
+  const reqPath = normalizeGatePath(url.pathname);
+  if (gatePath && reqPath === gatePath) {
+    return handleSecretGate(context.request, context.env);
+  }
+
   if (await checkSiteHidden(context.env)) {
-    const url = new URL(context.request.url);
     const assetPath = resolveHiddenAssetPath(url.pathname);
     if (assetPath) {
       return proxyHiddenAsset(context.request, context.env, assetPath);
