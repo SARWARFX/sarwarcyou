@@ -391,7 +391,8 @@ function renderGatePage({ unlocked, isHidden, errorMsg = "" }) {
 }
 
 async function handleSecretGate(request, env) {
-  const secretPin = typeof env.GATE_PIN === "string" ? env.GATE_PIN.trim() : "";
+  const rawPin = env.GATE_PIN || env.getPIN || "";
+  const secretPin = typeof rawPin === "string" ? rawPin.trim() : "";
   if (!secretPin) {
     return new Response("Gate PIN not configured", { status: 500 });
   }
@@ -460,7 +461,7 @@ async function checkSiteHidden(env) {
 
 export async function onRequest(context) {
   const url = new URL(context.request.url);
-  const gatePath = normalizeGatePath(context.env.GATE_PATH);
+  const gatePath = normalizeGatePath(context.env.GATE_PATH || context.env.getPath);
   const reqPath = normalizeGatePath(url.pathname);
   if (gatePath && reqPath === gatePath) {
     return handleSecretGate(context.request, context.env);
