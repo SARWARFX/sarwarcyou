@@ -1,3 +1,67 @@
+const REPO_ID = "SARWARFX/stream-directory";
+
+const WALLPAPER_PATH = "Photographs/Favorite/webmedia-serial-33.jpg";
+
+const SLIDESHOW_PATHS = [
+  "Photographs/Favorite/webmedia-serial-36.jpg",
+  "Photographs/Favorite/webmedia-serial-31.jpg",
+  "Photographs/Favorite/Akhi1.jpeg",
+  "Photographs/2027/file- 24.jpg",
+  "Photographs/2027/file- 18.jpg",
+  "Photographs/2027/Kriti2.jpg",
+  "Photographs/2027/kar.jpg",
+  "Photographs/2027/jacq (9).jpg",
+  "Photographs/2027/jacq (1).jpg",
+  "Photographs/2027/TSMOU (2).jpg",
+  "Photographs/2027/TSMOU (1).jpg",
+  "Photographs/2026/webmedia-serial-243.jpg",
+  "Photographs/2026/webmedia-serial-242.jpeg",
+  "Photographs/2026/webmedia-serial-215.png",
+  "Photographs/2026/webmedia-serial-205.jpg",
+  "Photographs/2026/webmedia-serial-200.jpg",
+  "Photographs/2026/webmedia-serial-189.jpg",
+  "Photographs/2026/webmedia-serial-188.jpg",
+  "Photographs/2026/webmedia-serial-179.jpg",
+  "Photographs/2025/images.webp",
+  "Photographs/2026/article.jpg",
+  "Photographs/2025/webmedia-serial-162.jpeg",
+  "Photographs/2025/webmedia-serial-160.jpeg",
+  "Photographs/2025/webmedia-serial-152.webp",
+  "Photographs/2025/webmedia-serial-134.jpg",
+  "Photographs/2025/webmedia-serial-119.jpg",
+  "Photographs/2025/webmedia-serial-88.jpg",
+  "Photographs/2025/webmedia-serial-83.jpeg",
+  "Photographs/2025/webmedia-serial-78.jpeg",
+  "Photographs/Older/Capturey.PNG",
+];
+
+const VIDEO_PATHS = [
+  "Video Clips/Favorite/webmedia-serial-496.mp4",
+  "Video Clips/Favorite/webmedia-serial-476.mp4",
+  "Video Clips/Favorite/webmedia-serial-467.mp4",
+  "Video Clips/Favorite/webmedia-serial-462.mp4",
+  "Video Clips/Favorite/webmedia-serial-458.mp4",
+  "Video Clips/Favorite/webmedia-serial-463.mp4",
+  "Video Clips/Favorite/webmedia-serial-450.mp4",
+  "Video Clips/Favorite/webmedia-serial-449.mp4",
+  "Video Clips/Favorite/webmedia-serial-445.mp4",
+  "Video Clips/Favorite/webmedia-serial-443.mp4",
+  "Video Clips/Favorite/webmedia-serial-442.mp4",
+  "Video Clips/Favorite/webmedia-serial-437.mp4",
+  "Video Clips/Favorite/Neela Mami4.mp4",
+  "Video Clips/Favorite/Konika anty.mp4",
+  "Video Clips/Favorite/beauty& Sarwar 2.mp4",
+  "Video Clips/Favorite/batch_progress_converter2.mp4",
+  "Video Clips/2027/Sarwar&Tanzila.mp4",
+  "Video Clips/2027/webmedia-serial-426.mp4",
+  "Video Clips/2025/file- 10.mp4",
+  "Video Clips/Older/Clip (23).mp4",
+  "Video Clips/Older/Clip (19).mp4",
+  "Video Clips/Older/webmedia-serial-357.mp4",
+  "Video Clips/Older/satals.mp4",
+  "Video Clips/Older/webmedia-serial-359.mp4",
+];
+
 function isSiteHidden(rawValue) {
   if (!rawValue || typeof rawValue !== "string") return false;
   const trimmed = rawValue.trim().toLowerCase();
@@ -5,98 +69,199 @@ function isSiteHidden(rawValue) {
   return /^\s*status\s*=\s*hidden\b/im.test(rawValue);
 }
 
-const GHOSTLY_OFFLINE_HTML = `<!DOCTYPE html>
+async function proxyHiddenAsset(request, env, assetPath) {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response("Method not allowed", { status: 405 });
+  }
+
+  const encodedPath = assetPath
+    .split("/")
+    .map((segment) => encodeURIComponent(segment))
+    .join("/");
+  const hfUrl = `https://huggingface.co/datasets/${REPO_ID}/resolve/main/${encodedPath}`;
+
+  const forwardHeaders = new Headers();
+  const range = request.headers.get("Range");
+  if (range) forwardHeaders.set("Range", range);
+  if (env.HF_TOKEN) forwardHeaders.set("Authorization", `Bearer ${env.HF_TOKEN}`);
+
+  const hfRes = await fetch(hfUrl, {
+    method: request.method,
+    headers: forwardHeaders,
+    redirect: "follow",
+    cf: {
+      cacheEverything: true,
+      cacheTtl: 31536000,
+    },
+  });
+
+  const headers = new Headers(hfRes.headers);
+  for (const key of [...headers.keys()]) {
+    const lower = key.toLowerCase();
+    if (
+      lower.startsWith("x-hf-") ||
+      lower.startsWith("x-linked-") ||
+      lower === "x-repo-commit" ||
+      lower === "x-xet-hash" ||
+      lower === "x-request-id" ||
+      lower === "set-cookie"
+    ) {
+      headers.delete(key);
+    }
+  }
+  headers.set("Accept-Ranges", "bytes");
+  headers.set("Cache-Control", "public, max-age=86400");
+
+  return new Response(hfRes.body, {
+    status: hfRes.status,
+    statusText: hfRes.statusText,
+    headers,
+  });
+}
+
+function resolveHiddenAssetPath(pathname) {
+  if (pathname === "/_v/w") return WALLPAPER_PATH;
+
+  const photoMatch = /^\/_v\/p\/(\d+)$/.exec(pathname);
+  if (photoMatch) {
+    const idx = Number(photoMatch[1]);
+    if (Number.isInteger(idx) && idx >= 0 && idx < SLIDESHOW_PATHS.length) {
+      return SLIDESHOW_PATHS[idx];
+    }
+  }
+
+  const clipMatch = /^\/_v\/c\/(\d+)$/.exec(pathname);
+  if (clipMatch) {
+    const idx = Number(clipMatch[1]);
+    if (Number.isInteger(idx) && idx >= 0 && idx < VIDEO_PATHS.length) {
+      return VIDEO_PATHS[idx];
+    }
+  }
+
+  return null;
+}
+
+function buildOfflineHtml(videoIndex) {
+  const slidesHtml = [0, 1]
+    .flatMap(() =>
+      SLIDESHOW_PATHS.map(
+        (_, i) => `<img src="/_v/p/${i}" alt="" loading="eager" decoding="async" draggable="false">`
+      )
+    )
+    .join("");
+
+  return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>&#8203;</title>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
   html,body{
-    width:100%;height:100%;overflow:hidden;background:#000;
+    width:100%;height:100%;height:100dvh;overflow:hidden;
+    background:#050608;user-select:none;-webkit-user-select:none;
+  }
+  .marquee{
+    position:fixed;inset:0;z-index:1;display:flex;align-items:center;
+    overflow:hidden;pointer-events:none;
+  }
+  .marquee::after{
+    content:"";position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0.18) 0%,rgba(0,0,0,0.62) 100%);
+  }
+  .track{
+    display:flex;align-items:center;gap:0;width:max-content;
+    will-change:transform;animation:slideRTL 160s linear infinite;
+  }
+  .track img{
+    height:100dvh;width:auto;max-width:none;object-fit:cover;
+    border-radius:0;box-shadow:none;display:block;
+    opacity:0.42;filter:saturate(0.95) contrast(1.04);pointer-events:none;
+  }
+  @keyframes slideRTL{
+    0%{transform:translate3d(0,0,0)}
+    100%{transform:translate3d(-50%,0,0)}
+  }
+  .stage{
+    position:relative;z-index:2;width:100vw;height:100vh;height:100dvh;
+    padding:6vh 4vw;display:grid;grid-template-columns:1fr 1fr;
+    align-items:center;justify-items:center;gap:3vw;overflow:hidden;
+  }
+  .pane{
+    position:relative;width:100%;height:100%;
     display:flex;align-items:center;justify-content:center;
+    overflow:hidden;pointer-events:none;
   }
-  .scene{
-    position:relative;width:100vw;height:100vh;
-    display:flex;align-items:center;justify-content:center;
-    background:radial-gradient(circle at 50% 50%, #050811 0%, #000 68%);
+  .pane-image img{
+    width:auto;height:auto;max-width:calc(100% - 36px);max-height:78dvh;
+    object-fit:contain;display:block;border:none;outline:none;
+    border-radius:12px;box-shadow:0 28px 80px rgba(0,0,0,0.85);
+    pointer-events:none;animation:swayLR 11s ease-in-out infinite alternate;
+    will-change:transform;
   }
-  .mist{
-    position:absolute;width:62vmax;height:62vmax;border-radius:50%;
-    filter:blur(75px);opacity:0.22;pointer-events:none;
-    background:radial-gradient(circle, rgba(148,163,184,0.35) 0%, rgba(56,189,248,0.12) 45%, transparent 72%);
-    animation:drift 11s ease-in-out infinite alternate;
+  @keyframes swayLR{
+    0%{transform:translateX(-16px)}
+    100%{transform:translateX(16px)}
   }
-  .mist.two{
-    width:46vmax;height:46vmax;opacity:0.16;
-    background:radial-gradient(circle, rgba(226,232,240,0.28) 0%, rgba(100,116,139,0.1) 50%, transparent 72%);
-    animation:driftTwo 15s ease-in-out infinite alternate;
+  .pane-video video{
+    width:auto;height:auto;max-width:100%;max-height:78dvh;
+    object-fit:contain;display:block;border:none;outline:none;
+    border-radius:12px;box-shadow:0 28px 80px rgba(0,0,0,0.85);
+    pointer-events:none;
   }
-  .specter{
-    position:relative;width:120px;height:120px;
-    display:flex;align-items:center;justify-content:center;
-    animation:floatGhost 5.5s ease-in-out infinite;
+  .pane-video::after{
+    content:"";position:absolute;inset:0;z-index:5;
+    background:transparent;pointer-events:auto;
   }
-  .aura{
-    position:absolute;inset:-18px;border-radius:50%;
-    border:1px solid rgba(255,255,255,0.08);
-    box-shadow:0 0 45px rgba(148,163,184,0.18), inset 0 0 28px rgba(255,255,255,0.06);
-    animation:pulseAura 4.5s ease-in-out infinite;
+  video::-webkit-media-controls,
+  video::-webkit-media-controls-enclosure,
+  video::-webkit-media-controls-panel,
+  video::-webkit-media-controls-overlay-play-button,
+  video::-webkit-media-controls-start-playback-button{
+    display:none!important;opacity:0!important;-webkit-appearance:none!important;
   }
-  .aura.outer{
-    inset:-42px;border-color:rgba(255,255,255,0.04);
-    animation-delay:-2.2s;
-  }
-  svg{
-    width:72px;height:72px;opacity:0.78;
-    filter:drop-shadow(0 0 22px rgba(226,232,240,0.35));
-  }
-  @keyframes drift{
-    0%{transform:translate(-6%,-4%) scale(0.95)}
-    100%{transform:translate(6%,5%) scale(1.08)}
-  }
-  @keyframes driftTwo{
-    0%{transform:translate(7%,4%) scale(1.05)}
-    100%{transform:translate(-7%,-5%) scale(0.92)}
-  }
-  @keyframes floatGhost{
-    0%,100%{transform:translateY(0px);opacity:0.72}
-    50%{transform:translateY(-10px);opacity:0.96}
-  }
-  @keyframes pulseAura{
-    0%,100%{transform:scale(0.94);opacity:0.35}
-    50%{transform:scale(1.08);opacity:0.85}
+  @media (orientation:portrait),(max-width:768px){
+    .stage{grid-template-columns:1fr;padding:7dvh 6vw}
+    .pane-video{display:none}
+    .pane-image img{max-height:76dvh;max-width:calc(88vw - 24px)}
   }
 </style>
 </head>
 <body>
-  <div class="scene">
-    <div class="mist"></div>
-    <div class="mist two"></div>
-    <div class="specter">
-      <div class="aura outer"></div>
-      <div class="aura"></div>
-      <svg viewBox="0 0 64 64" fill="none">
-        <defs>
-          <linearGradient id="g" x1="32" y1="6" x2="32" y2="58" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#f8fafc" stop-opacity="0.92"/>
-            <stop offset="65%" stop-color="#94a3b8" stop-opacity="0.45"/>
-            <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
-          </linearGradient>
-        </defs>
-        <path d="M32 8C20.95 8 12 16.95 12 28v24c0 1.8 2.1 2.7 3.4 1.5l4.4-4.1c1.2-1.1 3-1.1 4.2 0l3.9 3.6c1.2 1.1 3 1.1 4.2 0l3.9-3.6c1.2-1.1 3-1.1 4.2 0l4.4 4.1c1.3 1.2 3.4.3 3.4-1.5V28C52 16.95 43.05 8 32 8Z" fill="url(#g)"/>
-        <circle cx="25" cy="27" r="2.6" fill="#020617" opacity="0.88"/>
-        <circle cx="39" cy="27" r="2.6" fill="#020617" opacity="0.88"/>
-      </svg>
-    </div>
+  <div class="marquee" aria-hidden="true">
+    <div class="track">${slidesHtml}</div>
   </div>
+  <main class="stage">
+    <section class="pane pane-image">
+      <img src="/_v/w" alt="" draggable="false">
+    </section>
+    <section class="pane pane-video">
+      <video id="v" src="/_v/c/${videoIndex}" autoplay muted loop playsinline disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true" controlslist="nodownload nofullscreen noremoteplayback"></video>
+    </section>
+  </main>
+  <script>
+    (function(){
+      var v=document.getElementById("v");
+      if(!v)return;
+      v.muted=true;v.defaultMuted=true;v.controls=false;
+      var p=v.play();if(p&&p.catch)p.catch(function(){});
+    })();
+  </script>
 </body>
 </html>`;
+}
 
 export async function onRequest(context) {
   if (isSiteHidden(context.env.HIDE_THE_SITE)) {
-    return new Response(GHOSTLY_OFFLINE_HTML, {
+    const url = new URL(context.request.url);
+    const assetPath = resolveHiddenAssetPath(url.pathname);
+    if (assetPath) {
+      return proxyHiddenAsset(context.request, context.env, assetPath);
+    }
+
+    const chosenIndex = Math.floor(Math.random() * VIDEO_PATHS.length);
+    return new Response(buildOfflineHtml(chosenIndex), {
       status: 503,
       headers: {
         "Content-Type": "text/html; charset=utf-8",
