@@ -252,8 +252,22 @@ function buildOfflineHtml(videoIndex) {
 </html>`;
 }
 
+async function checkSiteHidden(env) {
+  if (env.SITE_KV) {
+    try {
+      const kvValue = await env.SITE_KV.get("HIDE_THE_SITE");
+      if (kvValue !== null && kvValue !== "") {
+        return isSiteHidden(kvValue);
+      }
+    } catch (_) {
+      // Fall back to environment variable if KV read fails
+    }
+  }
+  return isSiteHidden(env.HIDE_THE_SITE);
+}
+
 export async function onRequest(context) {
-  if (isSiteHidden(context.env.HIDE_THE_SITE)) {
+  if (await checkSiteHidden(context.env)) {
     const url = new URL(context.request.url);
     const assetPath = resolveHiddenAssetPath(url.pathname);
     if (assetPath) {
