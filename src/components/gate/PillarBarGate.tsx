@@ -1407,7 +1407,9 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
               hapticLight();
               handleOpenTelemetry();
             }}
-            className="shrink-0 flex items-center justify-center p-0 bg-transparent border-0 outline-none text-white hover:text-[#38bdf8] transition-colors cursor-pointer select-none"
+            className={`shrink-0 flex items-center justify-center p-0 bg-transparent border-0 outline-none transition-colors cursor-pointer select-none ${
+              showTelemetry ? 'text-white' : 'text-[#64748b] hover:text-white'
+            }`}
             style={{ borderRadius: 0, outline: 'none', border: 'none' }}
             title="Open 7-Day & 24-Hour Telemetry"
             aria-label="Open Telemetry Graphs"
