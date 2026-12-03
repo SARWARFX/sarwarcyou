@@ -206,10 +206,19 @@ function buildOfflineHtml(videoIndex) {
     overflow:hidden;pointer-events:none;
   }
   .pane-image img{
-    width:auto;height:auto;max-width:100%;max-height:88dvh;
+    width:auto;height:auto;max-width:calc(100% - 56px);max-height:88dvh;
     object-fit:contain;display:block;border:none;outline:none;
     border-radius:12px;box-shadow:none;
-    pointer-events:none;
+    pointer-events:none;animation:swayLR 3.8s ease-in-out infinite alternate;
+    will-change:transform;
+  }
+  @keyframes swayLR{
+    0%{transform:translateX(-24px)}
+    100%{transform:translateX(24px)}
+  }
+  @keyframes breatheDepth{
+    0%{transform:scale(0.92)}
+    100%{transform:scale(1.04)}
   }
   .pane-video video{
     width:auto;height:auto;max-width:100%;max-height:88dvh;
@@ -230,8 +239,17 @@ function buildOfflineHtml(videoIndex) {
   }
   @media (orientation:portrait),(max-width:768px){
     .stage{grid-template-columns:1fr;padding:4dvh 4vw}
-    .pane-video{display:none}
-    .pane-image img{max-height:86dvh;max-width:calc(92vw - 24px)}
+    .pane-image{position:fixed;inset:0;z-index:2;padding:4dvh 4vw;pointer-events:auto;cursor:pointer}
+    .pane-image img{
+      max-height:86dvh;max-width:calc(92vw - 24px);
+      animation:breatheDepth 3.4s ease-in-out infinite alternate;
+    }
+    .pane-video{
+      position:fixed;inset:0;z-index:4;padding:6dvh 5vw;
+      opacity:0;pointer-events:none;transition:opacity 0.35s ease;
+    }
+    .pane-video video{max-height:82dvh;max-width:90vw;opacity:0.76}
+    body.mob-video-on .pane-video{opacity:1;pointer-events:auto;cursor:pointer}
   }
 </style>
 </head>
@@ -240,16 +258,20 @@ function buildOfflineHtml(videoIndex) {
     <div class="track">${slidesHtml}</div>
   </div>
   <main class="stage">
-    <section class="pane pane-image">
+    <section class="pane pane-image" id="wp-pane">
       <img src="/_v/w" alt="" draggable="false">
     </section>
-    <section class="pane pane-video">
+    <section class="pane pane-video" id="vid-pane">
       <video id="v" src="/_v/c/${videoIndex}${videoIndex === 12 ? "?v=2" : ""}" autoplay muted playsinline disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true" controlslist="nodownload nofullscreen noremoteplayback"></video>
     </section>
   </main>
   <script>
     (function(){
       var v=document.getElementById("v");
+      var wp=document.getElementById("wp-pane");
+      var vp=document.getElementById("vid-pane");
+      if(wp){wp.addEventListener("click",function(){document.body.classList.add("mob-video-on");if(v){var p=v.play();if(p&&p.catch)p.catch(function(){});}});}
+      if(vp){vp.addEventListener("click",function(){if(document.body.classList.contains("mob-video-on")){document.body.classList.remove("mob-video-on");}});}
       if(!v)return;
       var total=${VIDEO_PATHS.length};
       var current=${videoIndex};
@@ -415,7 +437,9 @@ function renderGatePage({ unlocked, isHidden, errorMsg = "" }) {
   .stage{position:relative;z-index:2;width:100vw;height:100vh;height:100dvh;padding:3vh 2.5vw;display:grid;grid-template-columns:1fr 1fr;align-items:center;justify-items:center;gap:2vw;overflow:hidden}
   .pane{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
   .pane-image{pointer-events:none}
-  .pane-image img{width:auto;height:auto;max-width:100%;max-height:88dvh;object-fit:contain;display:block;border:none;outline:none;border-radius:12px;box-shadow:none;pointer-events:none}
+  .pane-image img{width:auto;height:auto;max-width:calc(100% - 56px);max-height:88dvh;object-fit:contain;display:block;border:none;outline:none;border-radius:12px;box-shadow:none;pointer-events:none;animation:swayLR 3.8s ease-in-out infinite alternate;will-change:transform}
+  @keyframes swayLR{0%{transform:translateX(-24px)}100%{transform:translateX(24px)}}
+  @keyframes breatheDepth{0%{transform:scale(0.92)}100%{transform:scale(1.04)}}
   .gate-box{width:100%;max-width:390px;background:rgba(5,8,13,0.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(0,255,136,0.32);border-radius:10px;padding:28px 24px;color:#d1fae5}
   .tag{font-size:11px;letter-spacing:0.14em;color:#00ff88;margin-bottom:10px;text-transform:uppercase}
   h1{font-size:18px;font-weight:700;color:#f8fafc;margin-bottom:6px}
@@ -439,7 +463,7 @@ function renderGatePage({ unlocked, isHidden, errorMsg = "" }) {
     .mob-only{display:inline-flex}
     .stage{grid-template-columns:1fr;padding:4dvh 4vw}
     .pane-image{position:fixed;inset:0;z-index:2;padding:4dvh 4vw;pointer-events:auto;cursor:pointer}
-    .pane-image img{max-height:86dvh;max-width:calc(92vw - 24px)}
+    .pane-image img{max-height:86dvh;max-width:calc(92vw - 24px);animation:breatheDepth 3.4s ease-in-out infinite alternate}
     .pane-gate{
       position:fixed;inset:0;z-index:50;padding:16px;
       background:rgba(0,0,0,0.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
