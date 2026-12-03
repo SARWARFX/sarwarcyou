@@ -205,15 +205,10 @@ function buildOfflineHtml(videoIndex) {
     overflow:hidden;pointer-events:none;
   }
   .pane-image img{
-    width:auto;height:auto;max-width:calc(100% - 32px);max-height:88dvh;
+    width:auto;height:auto;max-width:100%;max-height:88dvh;
     object-fit:contain;display:block;border:none;outline:none;
     border-radius:12px;box-shadow:none;
-    pointer-events:none;animation:swayLR 11s ease-in-out infinite alternate;
-    will-change:transform;
-  }
-  @keyframes swayLR{
-    0%{transform:translateX(-16px)}
-    100%{transform:translateX(16px)}
+    pointer-events:none;
   }
   .pane-video video{
     width:auto;height:auto;max-width:100%;max-height:88dvh;
@@ -419,8 +414,7 @@ function renderGatePage({ unlocked, isHidden, errorMsg = "" }) {
   .stage{position:relative;z-index:2;width:100vw;height:100vh;height:100dvh;padding:3vh 2.5vw;display:grid;grid-template-columns:1fr 1fr;align-items:center;justify-items:center;gap:2vw;overflow:hidden}
   .pane{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
   .pane-image{pointer-events:none}
-  .pane-image img{width:auto;height:auto;max-width:calc(100% - 32px);max-height:88dvh;object-fit:contain;display:block;border:none;outline:none;border-radius:12px;box-shadow:none;pointer-events:none;animation:swayLR 11s ease-in-out infinite alternate;will-change:transform}
-  @keyframes swayLR{0%{transform:translateX(-16px)}100%{transform:translateX(16px)}}
+  .pane-image img{width:auto;height:auto;max-width:100%;max-height:88dvh;object-fit:contain;display:block;border:none;outline:none;border-radius:12px;box-shadow:none;pointer-events:none}
   .gate-box{width:100%;max-width:390px;background:rgba(5,8,13,0.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(0,255,136,0.32);border-radius:10px;padding:28px 24px;color:#d1fae5}
   .tag{font-size:11px;letter-spacing:0.14em;color:#00ff88;margin-bottom:10px;text-transform:uppercase}
   h1{font-size:18px;font-weight:700;color:#f8fafc;margin-bottom:6px}
