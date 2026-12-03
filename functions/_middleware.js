@@ -210,7 +210,7 @@ function buildOfflineHtml(videoIndex) {
     width:auto;height:auto;max-width:calc(100% - 56px);max-height:88dvh;
     object-fit:contain;display:block;border:none;outline:none;
     border-radius:12px;box-shadow:none;
-    pointer-events:none;animation:swayLR 3.8s ease-in-out infinite alternate;
+    pointer-events:auto;cursor:pointer;animation:swayLR 3.8s ease-in-out infinite alternate;
     will-change:transform;
   }
   @keyframes swayLR{
@@ -246,8 +246,8 @@ function buildOfflineHtml(videoIndex) {
       opacity:0;pointer-events:none;transition:opacity 0.35s ease;
     }
     .pane-video video{opacity:0.76;pointer-events:none}
-    body.mob-video-on .pane-video{opacity:1;pointer-events:auto}
-    body.mob-video-on .pane-video video{pointer-events:auto}
+    body.mob-video-on .pane-video{opacity:1;pointer-events:none}
+    body.mob-video-on .pane-video video{pointer-events:auto;cursor:pointer}
   }
   /* Start / Loading Screen (Apple / Linear Light Sweep) */
   #intro{
@@ -330,20 +330,34 @@ function buildOfflineHtml(videoIndex) {
       if(v){
         v.addEventListener("click",function(e){
           e.stopPropagation();
-          ratioIdx=(ratioIdx+1)%RATIOS.length;
-          updatePlayerSize();
+          if(window.matchMedia("(orientation:portrait),(max-width:768px)").matches){
+            document.body.classList.remove("mob-video-on");
+          }else{
+            ratioIdx=(ratioIdx+1)%RATIOS.length;
+            updatePlayerSize();
+          }
+        });
+      }
+      if(wpImg){
+        wpImg.addEventListener("click",function(e){
+          e.stopPropagation();
+          var portrait=window.matchMedia("(orientation:portrait),(max-width:768px)").matches;
+          if(portrait){
+            if(!document.body.classList.contains("mob-video-on")){
+              document.body.classList.add("mob-video-on");
+              updatePlayerSize();
+              if(v){var p=v.play();if(p&&p.catch)p.catch(function(){});}
+            }else{
+              nextRandom();
+            }
+          }else{
+            nextRandom();
+          }
         });
       }
       if(wp){
-        wp.addEventListener("click",function(){
-          document.body.classList.add("mob-video-on");
-          updatePlayerSize();
-          if(v){var p=v.play();if(p&&p.catch)p.catch(function(){});}
-        });
-      }
-      if(vp){
-        vp.addEventListener("click",function(e){
-          if(e.target===vp&&document.body.classList.contains("mob-video-on")){
+        wp.addEventListener("click",function(e){
+          if(e.target===wp&&document.body.classList.contains("mob-video-on")){
             document.body.classList.remove("mob-video-on");
           }
         });
