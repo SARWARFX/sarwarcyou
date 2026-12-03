@@ -350,38 +350,48 @@ function renderGatePage({ unlocked, isHidden, errorMsg = "" }) {
   const btnClass = isHidden ? "btn" : "btn btn-lock";
   const btnLabel = isHidden ? "EXEC: UNLOCK_SITE()" : "EXEC: LOCK_SITE()";
 
+  const openOnLoad = unlocked || Boolean(errorMsg);
+  const bodyClass = openOnLoad ? ' class="notif-open"' : "";
   const gateBox = unlocked
     ? `<div class="gate-box is-ctrl">
-        <div class="tag">SYS://VAULT_GATE :: OK</div>
-        <h1>&gt; NODE_VISIBILITY</h1>
-        <p class="sub">Instant SITE_KV toggle.</p>
-        <div class="${statusClass}">${statusText}</div>
-        <form method="POST">
-          <input type="hidden" name="action" value="${nextAction}">
-          <button type="submit" class="${btnClass}">
-            <span class="desk-only">${btnLabel}</span>
-            <span class="mob-only">${isHidden ? "Unlock Website" : "Lock Website"}</span>
-          </button>
-        </form>
-        <form method="POST">
+        <div class="notif-head">
+          <div class="tag"><span class="ping-sq${isHidden ? " is-red" : " is-green"}"></span><span class="desk-only">SYS://VAULT_GATE :: OK</span><span class="mob-only">// ARCHIVE CONTROL</span></div>
+          <button type="button" class="close-x mob-only" id="close-notif" title="Close Notification">✕</button>
+        </div>
+        <h1 class="desk-only">&gt; NODE_VISIBILITY</h1>
+        <p class="sub"><span class="desk-only">Instant SITE_KV toggle.</span><span class="mob-only">${isHidden ? "The archive is currently hidden behind the restricted showcase. Tap below to unlock immediately." : "The website is currently live and accessible to visitors. Tap below to lock it immediately."}</span></p>
+        <div class="ctrl-footer">
+          <div class="${statusClass}"><span class="desk-only">${statusText}</span><span class="mob-only">${isHidden ? "STATUS // HIDDEN" : "STATUS // OPEN"}</span></div>
+          <form method="POST">
+            <input type="hidden" name="action" value="${nextAction}">
+            <button type="submit" class="${btnClass}">
+              <span class="desk-only">${btnLabel}</span>
+              <span class="mob-only">${isHidden ? "UNLOCK" : "LOCK"}</span>
+            </button>
+          </form>
+        </div>
+        <form method="POST" class="desk-only">
           <input type="hidden" name="action" value="logout">
-          <button type="submit" class="btn btn-ghost">
-            <span class="desk-only">[ LOCK_SESSION ]</span>
-            <span class="mob-only">Lock Screen</span>
-          </button>
+          <button type="submit" class="btn btn-ghost">[ LOCK_SESSION ]</button>
         </form>
       </div>`
     : `<div class="gate-box is-pin">
-        <div class="tag">SYS://VAULT_GATE</div>
-        <h1>&gt; AUTH_REQUIRED</h1>
-        <p class="sub">Enter clearance PIN.</p>
+        <div class="notif-head">
+          <div class="tag"><span class="ping-sq is-red"></span><span class="desk-only">SYS://VAULT_GATE</span><span class="mob-only">// RESTRICTED ARCHIVE</span></div>
+          <button type="button" class="close-x mob-only" id="close-notif" title="Close Notification">✕</button>
+        </div>
+        <h1 class="desk-only">&gt; AUTH_REQUIRED</h1>
+        <p class="sub"><span class="desk-only">Enter clearance PIN.</span><span class="mob-only">Authentication required to modify live vault visibility. Enter clearance PIN.</span></p>
         <form method="POST">
-          <input type="password" name="pin" class="field" placeholder="_enter_pin" autocomplete="off" inputmode="numeric" autofocus required>
+          <input type="password" name="pin" class="field" placeholder="_enter_pin" autocomplete="off" inputmode="numeric" required>
           <div class="err">${errorMsg}</div>
-          <button type="submit" class="btn">
-            <span class="desk-only">[ AUTHENTICATE ]</span>
-            <span class="mob-only">→</span>
-          </button>
+          <div class="pin-footer">
+            <span class="mob-only status-tag">STATUS // LOCKED</span>
+            <button type="submit" class="btn">
+              <span class="desk-only">[ AUTHENTICATE ]</span>
+              <span class="mob-only">VERIFY</span>
+            </button>
+          </div>
         </form>
       </div>`;
 
@@ -427,57 +437,86 @@ function renderGatePage({ unlocked, isHidden, errorMsg = "" }) {
   .status-line{font-size:12.5px;font-weight:700;letter-spacing:0.06em;margin-bottom:16px;padding:10px 12px;border-radius:6px;border:1px solid rgba(0,255,136,0.3);background:rgba(0,255,136,0.08);color:#00ff88}
   .status-line.is-locked{border-color:rgba(255,77,109,0.4);background:rgba(255,77,109,0.1);color:#ff8fa3}
   .err{font-size:11.5px;color:#ff4d6d;min-height:16px;margin-bottom:10px}
-  .mob-only{display:none}
+  .mob-only,.ping-sq,.close-x{display:none}
+  .notif-head{display:flex;align-items:center;justify-content:space-between}
   @media (orientation:portrait),(max-width:768px){
-    .desk-only{display:none}
-    .mob-only{display:inline}
+    .desk-only{display:none!important}
+    .mob-only{display:inline-flex}
     .stage{grid-template-columns:1fr;padding:4dvh 4vw}
-    .pane-image{position:fixed;inset:0;z-index:2;padding:4dvh 4vw}
+    .pane-image{position:fixed;inset:0;z-index:2;padding:4dvh 4vw;pointer-events:auto;cursor:pointer}
     .pane-image img{max-height:86dvh;max-width:calc(92vw - 24px)}
-    .pane-gate{position:fixed;inset:0;z-index:4;align-items:flex-end;padding:0 16px 26px}
+    .pane-gate{
+      position:fixed;inset:0;z-index:50;padding:16px;
+      background:rgba(0,0,0,0.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+      opacity:0;pointer-events:none;transition:opacity 0.2s ease;
+    }
+    body.notif-open .pane-gate{opacity:1;pointer-events:auto}
     .gate-box{
       font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
-      max-width:330px;background:rgba(8,10,15,0.68);
-      backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
-      border:1px solid rgba(255,255,255,0.16);color:#f8fafc;
+      max-width:420px;padding:24px;border-radius:0;border:none;outline:none;color:#fff;
+      background:rgba(10,14,23,0.58);
+      backdrop-filter:blur(32px) saturate(190%);-webkit-backdrop-filter:blur(32px) saturate(190%);
+      box-shadow:0 30px 80px rgba(0,0,0,0.75),0 0 1px rgba(255,255,255,0.2) inset;
+      display:flex;flex-direction:column;gap:14px;
+      transform:scale(0.96);transition:transform 0.2s ease;
     }
-    .gate-box .tag,.gate-box h1,.gate-box .sub{display:none}
-    .gate-box.is-pin{border-radius:999px;padding:8px 10px 8px 18px}
-    .gate-box.is-pin form{display:flex;align-items:center;gap:8px}
-    .gate-box.is-pin .field{
-      flex:1;min-width:0;margin:0;padding:6px 0;
-      background:transparent;border:none;color:#fff;font-size:14px;letter-spacing:0.08em;
+    body.notif-open .gate-box{transform:scale(1)}
+    .notif-head{display:flex;align-items:center;justify-content:space-between}
+    .tag{
+      font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+      font-size:12px;font-weight:700;letter-spacing:0.02em;margin:0;
+      display:flex;align-items:center;gap:9px;color:#ef4444;
     }
-    .gate-box.is-pin .field::placeholder{color:rgba(255,255,255,0.55);letter-spacing:0.02em}
-    .gate-box.is-pin .err{display:none}
-    .gate-box.is-pin .btn{
-      width:auto;border:none;border-radius:999px;padding:10px 18px;
-      background:#fff;color:#050608;font-size:13px;font-weight:600;letter-spacing:0;
+    .gate-box.is-ctrl .tag:has(.is-green){color:#22c55e}
+    .ping-sq{
+      display:inline-block;width:9px;height:9px;flex-shrink:0;
+      background:currentColor;box-shadow:0 0 8px currentColor;
+      animation:pulseSq 1.4s ease-in-out infinite;
     }
-    .gate-box.is-ctrl{border-radius:20px;padding:14px 16px;text-align:center}
-    .gate-box.is-ctrl .status-line{
-      background:transparent;border:none;padding:0;margin-bottom:10px;
-      font-size:12.5px;letter-spacing:0.04em;color:#6ee7b7;
+    @keyframes pulseSq{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.45;transform:scale(0.85)}}
+    .close-x{
+      display:flex;align-items:center;justify-content:center;width:28px;height:28px;
+      background:transparent;border:none;outline:none;border-radius:0;
+      color:rgba(255,255,255,0.55);font-family:monospace;font-size:16px;cursor:pointer;
     }
-    .gate-box.is-ctrl .status-line.is-locked{color:#fca5a5}
-    .gate-box.is-ctrl .btn{
-      border:none;border-radius:999px;padding:11px 16px;
-      background:#10b981;color:#fff;font-size:13.5px;font-weight:600;letter-spacing:0;
+    .sub{font-size:13.5px;color:#d4d4d4;line-height:1.55;margin:0}
+    .field{
+      border-radius:0;border:1px solid rgba(255,255,255,0.16);
+      background:rgba(3,5,8,0.55);color:#fff;padding:12px 14px;margin-bottom:8px;
     }
+    .field:focus{border-color:rgba(255,255,255,0.45)}
+    .err{margin-bottom:8px;color:#f87171}
+    .pin-footer,.ctrl-footer{
+      background:rgba(3,5,8,0.45);padding:10px 12px;
+      font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+      font-size:11px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    }
+    .status-tag{font-weight:700;color:#ef4444}
+    .status-line{background:transparent;border:none;padding:0;margin:0;font-size:11px;color:#22c55e}
+    .status-line.is-locked{color:#ef4444}
+    .btn{
+      width:auto;border-radius:0;border:none;padding:8px 16px;
+      font-size:11.5px;letter-spacing:0.06em;background:#f8fafc;color:#050608;
+    }
+    .gate-box.is-ctrl .btn{background:#22c55e;color:#031107}
     .gate-box.is-ctrl .btn-lock{background:#ef4444;color:#fff}
-    .gate-box.is-ctrl .btn-ghost{
-      background:rgba(255,255,255,0.08);color:#cbd5e1;
-      margin-top:8px;padding:9px;font-size:12px;font-weight:500;
-    }
   }
 </style>
 </head>
-<body>
+<body${bodyClass}>
   <div class="marquee" aria-hidden="true"><div class="track">${slidesHtml}</div></div>
   <main class="stage">
-    <section class="pane pane-image"><img src="/_v/w" alt="" draggable="false"></section>
-    <section class="pane pane-gate">${gateBox}</section>
+    <section class="pane pane-image" id="wp-pane"><img src="/_v/w" alt="" draggable="false"></section>
+    <section class="pane pane-gate" id="gate-backdrop">${gateBox}</section>
   </main>
+  <script>
+    (function(){
+      var wp=document.getElementById("wp-pane"),bd=document.getElementById("gate-backdrop"),cx=document.getElementById("close-notif");
+      if(wp)wp.addEventListener("click",function(){document.body.classList.add("notif-open");});
+      if(cx)cx.addEventListener("click",function(){document.body.classList.remove("notif-open");});
+      if(bd)bd.addEventListener("click",function(e){if(e.target===bd)document.body.classList.remove("notif-open");});
+    })();
+  </script>
 </body>
 </html>`;
 }
