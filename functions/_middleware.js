@@ -529,9 +529,25 @@ function renderGatePage({ unlocked, isHidden, errorMsg = "" }) {
   .stage{position:relative;z-index:2;width:100vw;height:100vh;height:100dvh;padding:3vh 2.5vw;display:grid;grid-template-columns:1fr 1fr;align-items:center;justify-items:center;gap:2vw;overflow:hidden}
   .pane{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
   .pane-image{pointer-events:none}
-  .pane-image img{width:auto;height:auto;max-width:calc(100% - 56px);max-height:88dvh;object-fit:contain;display:block;border:none;outline:none;border-radius:12px;box-shadow:none;pointer-events:none;animation:swayLR 3.8s ease-in-out infinite alternate;will-change:transform}
+  .pane-image img{width:auto;height:auto;max-width:calc(100% - 56px);max-height:88dvh;object-fit:contain;display:block;border:none;outline:none;border-radius:12px;box-shadow:none;pointer-events:auto;cursor:pointer;animation:swayLR 3.8s ease-in-out infinite alternate;will-change:transform}
   @keyframes swayLR{0%{transform:translateX(-24px)}100%{transform:translateX(24px)}}
   @keyframes breatheDepth{0%{transform:scale(0.92)}100%{transform:scale(1.04)}}
+  .desk-slot{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    transition:transform 340ms cubic-bezier(0.25,1,0.5,1);
+  }
+  .desk-slot-gate{transform:translate3d(0,0,0);pointer-events:auto}
+  .desk-slot-v1{transform:translate3d(0,calc(100vh + 18px),0);pointer-events:none}
+  .desk-slot-v2{transform:translate3d(0,calc(200vh + 36px),0);pointer-events:none}
+  body.desk-s1 .desk-slot-gate{transform:translate3d(0,calc(-100vh - 18px),0);pointer-events:none}
+  body.desk-s1 .desk-slot-v1{transform:translate3d(0,0,0);pointer-events:auto}
+  body.desk-s1 .desk-slot-v2{transform:translate3d(0,calc(100vh + 18px),0);pointer-events:none}
+  body.desk-s2 .desk-slot-gate{transform:translate3d(0,calc(-200vh - 36px),0);pointer-events:none}
+  body.desk-s2 .desk-slot-v1{transform:translate3d(0,calc(-100vh - 18px),0);pointer-events:none}
+  body.desk-s2 .desk-slot-v2{transform:translate3d(0,0,0);pointer-events:auto}
+  .desk-slot-v1 video{width:auto;height:auto;max-width:100%;max-height:88dvh;object-fit:contain;display:block;border:none;outline:none;border-radius:12px;cursor:pointer;pointer-events:auto}
+  .desk-slot-v2 video{width:auto;height:auto;max-width:78%;max-height:62dvh;object-fit:contain;display:block;border:none;outline:none;border-radius:12px;cursor:pointer;pointer-events:auto}
   .gate-box{width:100%;max-width:390px;background:rgba(5,8,13,0.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(0,255,136,0.32);border-radius:10px;padding:28px 24px;color:#d1fae5}
   .tag{font-size:11px;letter-spacing:0.14em;color:#00ff88;margin-bottom:10px;text-transform:uppercase}
   h1{font-size:18px;font-weight:700;color:#f8fafc;margin-bottom:6px}
@@ -558,7 +574,8 @@ function renderGatePage({ unlocked, isHidden, errorMsg = "" }) {
     display:none!important;opacity:0!important;-webkit-appearance:none!important;
   }
   @media (orientation:portrait),(max-width:768px){
-    .desk-only{display:none!important}
+    .desk-only,.desk-slot-v1,.desk-slot-v2{display:none!important}
+    .desk-slot-gate{position:relative;inset:auto;transform:none!important;width:100%}
     .mob-only{display:inline-flex}
     .stage{grid-template-columns:1fr;padding:4dvh 4vw}
     .pane-image{position:fixed;inset:0;z-index:2;padding:4dvh 4vw;pointer-events:auto;cursor:pointer}
@@ -658,7 +675,13 @@ function renderGatePage({ unlocked, isHidden, errorMsg = "" }) {
       <div class="mob-video-slot mob-video-top">
         <video id="v-top" autoplay muted playsinline disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true" controlslist="nodownload nofullscreen noremoteplayback"></video>
       </div>
-      ${gateBox}
+      <div class="desk-slot desk-slot-gate">${gateBox}</div>
+      <div class="desk-slot desk-slot-v1">
+        <video id="desk-v1" preload="auto" muted playsinline disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true" controlslist="nodownload nofullscreen noremoteplayback"></video>
+      </div>
+      <div class="desk-slot desk-slot-v2">
+        <video id="desk-v2" preload="auto" muted playsinline disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true" controlslist="nodownload nofullscreen noremoteplayback"></video>
+      </div>
       <div class="mob-video-slot mob-video-bottom">
         <video id="v-bot" autoplay muted playsinline disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true" controlslist="nodownload nofullscreen noremoteplayback"></video>
       </div>
@@ -695,6 +718,34 @@ function renderGatePage({ unlocked, isHidden, errorMsg = "" }) {
       }
       setupGateVideo(vTop,"/_v/c/12?v=2");
       setupGateVideo(vBot,"/_v/c/8");
+      var deskV1=document.getElementById("desk-v1"),deskV2=document.getElementById("desk-v2");
+      setupGateVideo(deskV1,"/_v/c/8");
+      setupGateVideo(deskV2,"/_v/c/12?v=2");
+      var deskStage=0;
+      function restartPlay(el){
+        if(!el)return;
+        if(isFinite(el.duration)&&el.duration>0)el.currentTime=el.duration*0.2;
+        el.playbackRate=0.75;
+        var p=el.play();if(p&&p.catch)p.catch(function(){});
+      }
+      function setDeskStage(next){
+        deskStage=next;
+        document.body.classList.remove("desk-s1","desk-s2");
+        if(deskStage===1){
+          document.body.classList.add("desk-s1");
+          if(deskV2)deskV2.pause();
+          restartPlay(deskV1);
+        }else if(deskStage===2){
+          document.body.classList.add("desk-s2");
+          if(deskV1)deskV1.pause();
+          restartPlay(deskV2);
+        }else{
+          if(deskV1)deskV1.pause();
+          if(deskV2)deskV2.pause();
+        }
+      }
+      if(deskV1)deskV1.addEventListener("click",function(e){e.stopPropagation();setDeskStage(2);});
+      if(deskV2)deskV2.addEventListener("click",function(e){e.stopPropagation();setDeskStage(1);});
       function playGateVideos(){
         if(vTop){var p1=vTop.play();if(p1&&p1.catch)p1.catch(function(){});}
         if(vBot){var p2=vBot.play();if(p2&&p2.catch)p2.catch(function(){});}
@@ -705,9 +756,17 @@ function renderGatePage({ unlocked, isHidden, errorMsg = "" }) {
       }
       if(document.body.classList.contains("notif-open"))playGateVideos();
       var wp=document.getElementById("wp-pane"),bd=document.getElementById("gate-backdrop"),cx=document.getElementById("close-notif");
-      if(wp)wp.addEventListener("click",function(){document.body.classList.add("notif-open");playGateVideos();});
+      function isMob(){return window.matchMedia("(orientation:portrait),(max-width:768px)").matches;}
+      if(wpImg){
+        wpImg.addEventListener("click",function(e){
+          e.stopPropagation();
+          if(isMob()){document.body.classList.add("notif-open");playGateVideos();}
+          else{setDeskStage(deskStage===0?1:0);}
+        });
+      }
+      if(wp)wp.addEventListener("click",function(){if(isMob()){document.body.classList.add("notif-open");playGateVideos();}});
       if(cx)cx.addEventListener("click",function(){document.body.classList.remove("notif-open");pauseGateVideos();});
-      if(bd)bd.addEventListener("click",function(e){if(e.target===bd){document.body.classList.remove("notif-open");pauseGateVideos();}});
+      if(bd)bd.addEventListener("click",function(e){if(e.target===bd&&isMob()){document.body.classList.remove("notif-open");pauseGateVideos();}});
     })();
   </script>
 </body>
