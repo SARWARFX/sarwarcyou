@@ -351,28 +351,37 @@ function renderGatePage({ unlocked, isHidden, errorMsg = "" }) {
   const btnLabel = isHidden ? "EXEC: UNLOCK_SITE()" : "EXEC: LOCK_SITE()";
 
   const gateBox = unlocked
-    ? `<div class="gate-box">
+    ? `<div class="gate-box is-ctrl">
         <div class="tag">SYS://VAULT_GATE :: OK</div>
         <h1>&gt; NODE_VISIBILITY</h1>
         <p class="sub">Instant SITE_KV toggle.</p>
         <div class="${statusClass}">${statusText}</div>
         <form method="POST">
           <input type="hidden" name="action" value="${nextAction}">
-          <button type="submit" class="${btnClass}">${btnLabel}</button>
+          <button type="submit" class="${btnClass}">
+            <span class="desk-only">${btnLabel}</span>
+            <span class="mob-only">${isHidden ? "Unlock Website" : "Lock Website"}</span>
+          </button>
         </form>
         <form method="POST">
           <input type="hidden" name="action" value="logout">
-          <button type="submit" class="btn btn-ghost">[ LOCK_SESSION ]</button>
+          <button type="submit" class="btn btn-ghost">
+            <span class="desk-only">[ LOCK_SESSION ]</span>
+            <span class="mob-only">Lock Screen</span>
+          </button>
         </form>
       </div>`
-    : `<div class="gate-box">
+    : `<div class="gate-box is-pin">
         <div class="tag">SYS://VAULT_GATE</div>
         <h1>&gt; AUTH_REQUIRED</h1>
         <p class="sub">Enter clearance PIN.</p>
         <form method="POST">
           <input type="password" name="pin" class="field" placeholder="_enter_pin" autocomplete="off" inputmode="numeric" autofocus required>
           <div class="err">${errorMsg}</div>
-          <button type="submit" class="btn">[ AUTHENTICATE ]</button>
+          <button type="submit" class="btn">
+            <span class="desk-only">[ AUTHENTICATE ]</span>
+            <span class="mob-only">→</span>
+          </button>
         </form>
       </div>`;
 
@@ -418,12 +427,48 @@ function renderGatePage({ unlocked, isHidden, errorMsg = "" }) {
   .status-line{font-size:12.5px;font-weight:700;letter-spacing:0.06em;margin-bottom:16px;padding:10px 12px;border-radius:6px;border:1px solid rgba(0,255,136,0.3);background:rgba(0,255,136,0.08);color:#00ff88}
   .status-line.is-locked{border-color:rgba(255,77,109,0.4);background:rgba(255,77,109,0.1);color:#ff8fa3}
   .err{font-size:11.5px;color:#ff4d6d;min-height:16px;margin-bottom:10px}
+  .mob-only{display:none}
   @media (orientation:portrait),(max-width:768px){
+    .desk-only{display:none}
+    .mob-only{display:inline}
     .stage{grid-template-columns:1fr;padding:4dvh 4vw}
     .pane-image{position:fixed;inset:0;z-index:2;padding:4dvh 4vw}
     .pane-image img{max-height:86dvh;max-width:calc(92vw - 24px)}
-    .pane-gate{position:fixed;inset:0;z-index:4;padding:20px}
-    .gate-box{background:rgba(5,8,13,0.36);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+    .pane-gate{position:fixed;inset:0;z-index:4;align-items:flex-end;padding:0 16px 26px}
+    .gate-box{
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+      max-width:330px;background:rgba(8,10,15,0.68);
+      backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+      border:1px solid rgba(255,255,255,0.16);color:#f8fafc;
+    }
+    .gate-box .tag,.gate-box h1,.gate-box .sub{display:none}
+    .gate-box.is-pin{border-radius:999px;padding:8px 10px 8px 18px}
+    .gate-box.is-pin form{display:flex;align-items:center;gap:8px}
+    .gate-box.is-pin .field{
+      flex:1;min-width:0;margin:0;padding:6px 0;
+      background:transparent;border:none;color:#fff;font-size:14px;letter-spacing:0.08em;
+    }
+    .gate-box.is-pin .field::placeholder{color:rgba(255,255,255,0.55);letter-spacing:0.02em}
+    .gate-box.is-pin .err{display:none}
+    .gate-box.is-pin .btn{
+      width:auto;border:none;border-radius:999px;padding:10px 18px;
+      background:#fff;color:#050608;font-size:13px;font-weight:600;letter-spacing:0;
+    }
+    .gate-box.is-ctrl{border-radius:20px;padding:14px 16px;text-align:center}
+    .gate-box.is-ctrl .status-line{
+      background:transparent;border:none;padding:0;margin-bottom:10px;
+      font-size:12.5px;letter-spacing:0.04em;color:#6ee7b7;
+    }
+    .gate-box.is-ctrl .status-line.is-locked{color:#fca5a5}
+    .gate-box.is-ctrl .btn{
+      border:none;border-radius:999px;padding:11px 16px;
+      background:#10b981;color:#fff;font-size:13.5px;font-weight:600;letter-spacing:0;
+    }
+    .gate-box.is-ctrl .btn-lock{background:#ef4444;color:#fff}
+    .gate-box.is-ctrl .btn-ghost{
+      background:rgba(255,255,255,0.08);color:#cbd5e1;
+      margin-top:8px;padding:9px;font-size:12px;font-weight:500;
+    }
   }
 </style>
 </head>
