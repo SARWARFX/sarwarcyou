@@ -254,15 +254,33 @@ function buildOfflineHtml(videoIndex) {
     body.mob-video-on .pane-video{opacity:1;pointer-events:auto;cursor:pointer}
     body.mob-video-on .pane-video::after{pointer-events:auto}
   }
+  /* Start / Loading Screen (Apple / Linear Light Sweep) */
+  #intro{
+    position:fixed;inset:0;z-index:90;background:#000;
+    display:flex;align-items:center;justify-content:center;
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    transition:opacity 0.65s ease;pointer-events:auto;
+  }
+  #intro.done{opacity:0;pointer-events:none}
+  #intro .w{
+    font-size:clamp(28px,6vw,58px);font-weight:700;
+    letter-spacing:0.32em;padding-left:0.32em;
+    background:linear-gradient(110deg,rgba(255,255,255,0.12) 0%,rgba(255,255,255,0.12) 38%,#fff 50%,#7dd3fc 54%,rgba(255,255,255,0.18) 65%,rgba(255,255,255,0.9) 100%);
+    background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:introSweep 2.4s cubic-bezier(.2,.8,.2,1) forwards,introFade 0.9s ease forwards;
+  }
+  @keyframes introSweep{0%{background-position:120% 0;transform:scale(0.95)}100%{background-position:0% 0;transform:scale(1)}}
+  @keyframes introFade{0%{opacity:0}100%{opacity:1}}
 </style>
 </head>
 <body>
+  <div id="intro" aria-hidden="true"><div class="w">SARWARFX</div></div>
   <div class="marquee" aria-hidden="true">
     <div class="track">${slidesHtml}</div>
   </div>
   <main class="stage">
     <section class="pane pane-image" id="wp-pane">
-      <img src="/_v/w" alt="" draggable="false">
+      <img id="wp-img" src="/_v/w" alt="" draggable="false">
     </section>
     <section class="pane pane-video" id="vid-pane">
       <video id="v" src="/_v/c/${videoIndex}${videoIndex === 12 ? "?v=2" : ""}" autoplay muted playsinline disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true" controlslist="nodownload nofullscreen noremoteplayback"></video>
@@ -270,7 +288,27 @@ function buildOfflineHtml(videoIndex) {
   </main>
   <script>
     (function(){
+      var intro=document.getElementById("intro");
+      var wpImg=document.getElementById("wp-img");
       var v=document.getElementById("v");
+      var animDone=false,mediaDone=false,isPortrait=window.matchMedia("(orientation:portrait),(max-width:768px)").matches;
+      function tryReveal(){
+        if(intro&&animDone&&mediaDone){
+          intro.classList.add("done");
+          setTimeout(function(){if(intro&&intro.parentNode)intro.parentNode.removeChild(intro);},700);
+        }
+      }
+      function checkMediaReady(){
+        var wpReady=!wpImg||wpImg.complete;
+        var vidReady=isPortrait||!v||v.readyState>=2;
+        if(wpReady&&vidReady){mediaDone=true;tryReveal();}
+      }
+      setTimeout(function(){animDone=true;tryReveal();},2400);
+      setTimeout(function(){animDone=true;mediaDone=true;tryReveal();},4500);
+      if(wpImg&&!wpImg.complete){wpImg.addEventListener("load",checkMediaReady);wpImg.addEventListener("error",checkMediaReady);}
+      if(v&&!isPortrait){v.addEventListener("canplay",checkMediaReady);v.addEventListener("playing",checkMediaReady);}
+      checkMediaReady();
+
       var wp=document.getElementById("wp-pane");
       var vp=document.getElementById("vid-pane");
       if(wp){wp.addEventListener("click",function(){document.body.classList.add("mob-video-on");if(v){var p=v.play();if(p&&p.catch)p.catch(function(){});}});}
