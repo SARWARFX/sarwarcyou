@@ -1407,24 +1407,21 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
               hapticLight();
               handleOpenTelemetry();
             }}
-            className="shrink-0 w-9 h-9 flex items-center justify-center bg-[#38bdf8]/10 border border-[#38bdf8]/35 text-[#38bdf8] hover:bg-[#38bdf8]/20 transition-colors cursor-pointer select-none"
-            style={{ borderRadius: 0 }}
+            className="shrink-0 flex items-center justify-center p-0 bg-transparent border-0 outline-none text-white hover:text-[#38bdf8] transition-colors cursor-pointer select-none"
+            style={{ borderRadius: 0, outline: 'none', border: 'none' }}
             title="Open 7-Day & 24-Hour Telemetry"
             aria-label="Open Telemetry Graphs"
           >
             <svg
-              width="18"
-              height="18"
+              width="20"
+              height="20"
               viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="square"
+              fill="currentColor"
             >
-              <line x1="5" y1="20" x2="5" y2="13" />
-              <line x1="10" y1="20" x2="10" y2="7" />
-              <line x1="15" y1="20" x2="15" y2="11" />
-              <line x1="20" y1="20" x2="20" y2="4" />
+              <rect x="3" y="13" width="3" height="8" />
+              <rect x="8.5" y="7" width="3" height="14" />
+              <rect x="14" y="10" width="3" height="11" />
+              <rect x="19.5" y="4" width="3" height="17" />
             </svg>
           </button>
         )}
