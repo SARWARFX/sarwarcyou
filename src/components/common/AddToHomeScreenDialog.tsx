@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { hapticMedium } from '../../utils/hapticsManager';
 import { isIos, hasDeferredPrompt, promptPwaInstall } from '../../utils/pwaInstallManager';
+import { HoloModal } from './HoloModal';
 
 export interface AddToHomeScreenDialogProps {
   isOpen: boolean;
@@ -45,31 +46,13 @@ export const AddToHomeScreenDialog: React.FC<AddToHomeScreenDialogProps> = ({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) {
-          hapticMedium();
-          onClose();
-        }
+    <HoloModal
+      isOpen={isOpen}
+      onClose={() => {
+        hapticMedium();
+        onClose();
       }}
-      className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-[12px] select-none pointer-events-auto transition-opacity duration-200"
-      style={{ borderRadius: 0, outline: 'none', border: 'none' }}
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-md p-6 sm:p-7 shadow-[0_30px_80px_rgba(0,0,0,0.75)] cursor-default text-white flex flex-col gap-5 animate-scale-in"
-        style={{
-          borderRadius: 0,
-          outline: 'none',
-          border: 'none',
-          background: 'rgba(10, 14, 23, 0.58)',
-          backdropFilter: 'blur(32px) saturate(190%)',
-          WebkitBackdropFilter: 'blur(32px) saturate(190%)',
-          boxShadow: '0 30px 80px rgba(0, 0, 0, 0.75), 0 0 1px rgba(255, 255, 255, 0.2) inset',
-        }}
-      >
         {/* Top Header: Badge & Close Button */}
         <div className="flex items-center justify-between">
           <h3 className="text-xs sm:text-sm font-bold font-mono tracking-tight text-[#38bdf8] uppercase flex items-center gap-2">
@@ -200,7 +183,6 @@ export const AddToHomeScreenDialog: React.FC<AddToHomeScreenDialogProps> = ({
             </button>
           )}
         </div>
-      </div>
-    </div>
+    </HoloModal>
   );
 };

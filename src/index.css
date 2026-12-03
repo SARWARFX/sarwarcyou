@@ -2282,6 +2282,68 @@ html.theme-white aside[aria-label="Tactical Navigation Dock"] button.bg-white {
   }
 }
 
+/* Uniform Holo-Beam Notification Window Open & Close Animations */
+@keyframes holoBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes holoBackdropOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes holoBeamModalOpen {
+  0% {
+    opacity: 0;
+    transform: scale(1, 0.005);
+    filter: brightness(3) drop-shadow(0 0 24px rgba(0, 242, 254, 0.9));
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1, 0.005);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1, 1);
+    filter: brightness(1) drop-shadow(0 0 0px transparent);
+  }
+}
+
+@keyframes holoBeamModalClose {
+  0% {
+    opacity: 1;
+    transform: scale(1, 1);
+    filter: brightness(1);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1, 0.005);
+    filter: brightness(3) drop-shadow(0 0 24px rgba(0, 242, 254, 0.9));
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1, 0.005);
+    filter: brightness(3) drop-shadow(0 0 24px rgba(0, 242, 254, 0.9));
+  }
+}
+
+.animate-holo-backdrop-in {
+  animation: holoBackdropIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-holo-backdrop-out {
+  animation: holoBackdropOut 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-holo-beam-open {
+  animation: holoBeamModalOpen 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-holo-beam-close {
+  animation: holoBeamModalClose 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 
 
 

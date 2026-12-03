@@ -25,6 +25,7 @@ import { BandhobiSlidingFeaturedPhotos } from './BandhobiSlidingFeaturedPhotos';
 import { DeepDiurnalTelemetryView } from '../telemetry/DeepDiurnalTelemetryView';
 import { CyberSearchBar } from '../navigation/CyberSearchBar';
 import { useNetworkType } from '../common/NetworkStatusDialog';
+import { HoloModal } from '../common/HoloModal';
 import { searchWebImages } from '../../services/imageSearchService';
 import {
   isBrowsingOffline,
@@ -936,7 +937,7 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
     if (typeof window === 'undefined') return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
-      if (isModalOpen || isClearConfirmOpen || isInstallDialogOpen || notFoundInfo.isOpen) return;
+      if (isModalOpen || showTelemetry || isClearConfirmOpen || isInstallDialogOpen || notFoundInfo.isOpen) return;
 
       const target = e.target as HTMLElement | null;
       if (
@@ -950,14 +951,6 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
       }
 
       const key = e.key.toLowerCase();
-
-      if (showTelemetry) {
-        if (key === 'g' || key === 'escape') {
-          e.preventDefault();
-          handleCloseTelemetry();
-        }
-        return;
-      }
 
       if (showShortcutsNotification) {
         if (key === 'escape' || key === 'k') {
@@ -1608,59 +1601,44 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
       )}
 
       {/* Keyboard Shortcuts Notification (K) */}
-      {showShortcutsNotification && (
-        <div
-          className="fixed inset-0 z-[99999] bg-black/45 backdrop-blur-[10px] flex items-center justify-center p-4 select-none"
-          style={{ borderRadius: 0, outline: 'none', border: 'none' }}
-          onClick={() => setShowShortcutsNotification(false)}
-        >
-          <div
-            className="w-full max-w-sm p-6 sm:p-7 shadow-[0_30px_80px_rgba(0,0,0,0.75)] animate-scale-in"
-            style={{
-              borderRadius: 0,
-              outline: 'none',
-              border: 'none',
-              background: 'rgba(10, 14, 23, 0.58)',
-              backdropFilter: 'blur(24px)',
-              WebkitBackdropFilter: 'blur(24px)',
-            }}
-            onClick={(e) => e.stopPropagation()}
+      <HoloModal
+        isOpen={showShortcutsNotification}
+        onClose={() => setShowShortcutsNotification(false)}
+        maxWidthClass="max-w-sm"
+      >
+        <div className="flex items-center justify-between border-b border-white/10 pb-3">
+          <span className="text-xs font-mono font-bold tracking-[0.18em] uppercase text-[#38bdf8]">
+            KEYBOARD SHORTCUTS
+          </span>
+          <button
+            onClick={() => setShowShortcutsNotification(false)}
+            className="text-xs font-mono text-white/50 hover:text-white cursor-pointer bg-transparent border-0 outline-none p-0"
           >
-            <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-3.5">
-              <span className="text-xs font-mono font-bold tracking-[0.18em] uppercase text-[#38bdf8]">
-                KEYBOARD SHORTCUTS
-              </span>
-              <button
-                onClick={() => setShowShortcutsNotification(false)}
-                className="text-xs font-mono text-white/50 hover:text-white cursor-pointer bg-transparent border-0 outline-none p-0"
-              >
-                ESC
-              </button>
-            </div>
-            <div className="space-y-2 text-xs font-mono">
-              {[
-                ['H', 'Home'],
-                ['P', 'Photographs'],
-                ['V', 'Video Clips'],
-                ['S', 'Shorts'],
-                ['B', 'bandhobiz'],
-                ['Shift', 'Switch Page (Current Tab)'],
-                ['C', 'Clear Cache'],
-                ['G', 'Usage Telemetry Graph'],
-                ['/', 'Focus Search'],
-                ['K', 'Toggle Shortcuts'],
-              ].map(([keyLabel, desc]) => (
-                <div key={keyLabel} className="flex items-center justify-between gap-4">
-                  <span className="text-white/70">{desc}</span>
-                  <kbd className="px-2 py-0.5 bg-white/10 border border-white/15 text-[#38bdf8] font-bold tracking-wider">
-                    {keyLabel}
-                  </kbd>
-                </div>
-              ))}
-            </div>
-          </div>
+            ESC
+          </button>
         </div>
-      )}
+        <div className="space-y-2 text-xs font-mono">
+          {[
+            ['H', 'Home'],
+            ['P', 'Photographs'],
+            ['V', 'Video Clips'],
+            ['S', 'Shorts'],
+            ['B', 'bandhobiz'],
+            ['Shift', 'Switch Page (Current Tab)'],
+            ['C', 'Clear Cache'],
+            ['G', 'Usage Telemetry Graph'],
+            ['/', 'Focus Search'],
+            ['K', 'Toggle Shortcuts'],
+          ].map(([keyLabel, desc]) => (
+            <div key={keyLabel} className="flex items-center justify-between gap-4">
+              <span className="text-white/70">{desc}</span>
+              <kbd className="px-2 py-0.5 bg-white/10 border border-white/15 text-[#38bdf8] font-bold tracking-wider">
+                {keyLabel}
+              </kbd>
+            </div>
+          ))}
+        </div>
+      </HoloModal>
     </div>
   );
 };

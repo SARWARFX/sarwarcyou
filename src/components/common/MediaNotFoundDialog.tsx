@@ -1,4 +1,5 @@
 import React from 'react';
+import { HoloModal } from './HoloModal';
 
 export interface MediaNotFoundDialogProps {
   isOpen: boolean;
@@ -21,29 +22,8 @@ export const MediaNotFoundDialog: React.FC<MediaNotFoundDialogProps> = ({
   onClose,
   onNavigateTab: _onNavigateTab,
 }) => {
-  if (!isOpen) return null;
-
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      onClick={onClose}
-      className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/45 backdrop-blur-[10px] transition-opacity duration-200 cursor-pointer select-none pointer-events-auto"
-      style={{ borderRadius: 0, outline: 'none', border: 'none' }}
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-md p-6 sm:p-7 shadow-[0_30px_80px_rgba(0,0,0,0.75)] cursor-default text-white flex flex-col gap-4 animate-scale-in"
-        style={{
-          borderRadius: 0,
-          outline: 'none',
-          border: 'none',
-          background: 'rgba(10, 14, 23, 0.58)',
-          backdropFilter: 'blur(32px) saturate(190%)',
-          WebkitBackdropFilter: 'blur(32px) saturate(190%)',
-          boxShadow: '0 30px 80px rgba(0, 0, 0, 0.75), 0 0 1px rgba(255, 255, 255, 0.2) inset',
-        }}
-      >
+    <HoloModal isOpen={isOpen} onClose={onClose}>
         <div className="flex items-center justify-between">
           <h3 className="text-xs sm:text-sm font-bold tracking-tight text-[#38bdf8] uppercase font-mono flex items-center gap-2">
             <span className="w-2.5 h-2.5 bg-[#38bdf8] inline-block shrink-0 shadow-[0_0_8px_rgba(56,189,248,0.6)]" />
@@ -72,8 +52,7 @@ export const MediaNotFoundDialog: React.FC<MediaNotFoundDialogProps> = ({
           <span className="text-[#38bdf8] font-bold">ERROR // 404 ROUTE</span>
           <span className="text-neutral-500">MEDIA MISSING</span>
         </div>
-      </div>
-    </div>
+    </HoloModal>
   );
 };
 
