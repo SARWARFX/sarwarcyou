@@ -57,7 +57,7 @@ export const DeepDiurnalTelemetryView: React.FC<DeepDiurnalTelemetryViewProps> =
     hapticMedium();
     setTimeout(() => {
       onClose();
-    }, 250);
+    }, 350);
   }, [isClosing, onClose]);
 
   // Keyboard shortcut: ESC or G closes modal with holo-beam animation

@@ -35,7 +35,7 @@ export const HoloModal: React.FC<HoloModalProps> = ({
       const timer = setTimeout(() => {
         setShouldRender(false);
         setIsClosing(false);
-      }, 250);
+      }, 350);
       return () => clearTimeout(timer);
     }
   }, [isOpen, shouldRender]);
