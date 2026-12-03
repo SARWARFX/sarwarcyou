@@ -1399,14 +1399,41 @@ export const PillarBarGate: React.FC<PillarBarGateProps> = ({
         {/* Center: Spacer */}
         <div className="flex-1" />
 
-        {/* Right: Clean Tactical Telemetry Graph (Desktop/Tablet Only) */}
-        {!isPortrait && (
+        {/* Right: Clean Tactical Telemetry Graph (Desktop/Tablet) or Graph Icon (Portrait) */}
+        {!isPortrait ? (
           <div className="shrink-0 flex items-center justify-end">
             <TacticalTelemetryGraph
               onSelectDay={handleOpenTelemetryWithDay}
               onClick={handleOpenTelemetry}
             />
           </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              hapticLight();
+              handleOpenTelemetry();
+            }}
+            className="shrink-0 w-9 h-9 flex items-center justify-center bg-[#38bdf8]/10 border border-[#38bdf8]/35 text-[#38bdf8] hover:bg-[#38bdf8]/20 transition-colors cursor-pointer select-none"
+            style={{ borderRadius: 0 }}
+            title="Open 7-Day & 24-Hour Telemetry"
+            aria-label="Open Telemetry Graphs"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="square"
+            >
+              <line x1="5" y1="20" x2="5" y2="13" />
+              <line x1="10" y1="20" x2="10" y2="7" />
+              <line x1="15" y1="20" x2="15" y2="11" />
+              <line x1="20" y1="20" x2="20" y2="4" />
+            </svg>
+          </button>
         )}
       </header>
 

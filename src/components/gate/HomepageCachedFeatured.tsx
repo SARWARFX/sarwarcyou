@@ -4,8 +4,6 @@ import { getMediaUrl, getVideoStreamUrl } from '../../utils/imageUrlResolver';
 import { resolveStaticVideoThumbnail } from '../../utils/thumbnailResolver';
 import { isVideoExtension } from '../../utils/mediaTypeDetector';
 import { InitializingArchiveLoader } from './InitializingArchiveLoader';
-import { TacticalTelemetryGraph } from '../navigation/TacticalTelemetryGraph';
-import { DiurnalPhase24hSummary } from '../telemetry/DiurnalPhase24hSummary';
 import { getCachedMediaRecords } from '../../utils/cachedMediaManager';
 
 export interface HomepageCachedFeaturedProps {
@@ -35,8 +33,8 @@ export const HomepageCachedFeatured: React.FC<HomepageCachedFeaturedProps> = ({
   onOpenShort,
   onOpenVideo: _onOpenVideo,
   isPortrait,
-  portraitSelectedDay,
-  setPortraitSelectedDay,
+  portraitSelectedDay: _portraitSelectedDay,
+  setPortraitSelectedDay: _setPortraitSelectedDay,
   randomSeed,
 }) => {
   const [displayProgress, setDisplayProgress] = useState(0);
@@ -276,24 +274,15 @@ export const HomepageCachedFeatured: React.FC<HomepageCachedFeaturedProps> = ({
   };
 
   // -------------------------------------------------------------
-  // PORTRAIT SCREEN VIEW: Dual Graphs + Middle Text-Free Slider
+  // PORTRAIT SCREEN VIEW: Clean Full-Height Text-Free Slider
   // -------------------------------------------------------------
   if (isPortrait) {
     return (
       <div
-        className="w-full h-full flex flex-col justify-between items-center overflow-hidden py-1 gap-2"
+        className="w-full h-full flex flex-col justify-center items-center overflow-hidden py-1"
         style={{ borderRadius: 0, outline: 'none', border: 'none' }}
       >
-        {/* Top: 7-Day Usage Telemetry Graph */}
-        <div className="w-full flex justify-center shrink-0 pt-1 pb-1">
-          <TacticalTelemetryGraph
-            size="large"
-            selectedDayIndex={portraitSelectedDay}
-            onSelectDay={(dayIdx) => setPortraitSelectedDay(dayIdx)}
-          />
-        </div>
-
-        {/* Middle: Text-Free Sliding Showcase (Max 10 Cards, Always Playing Shorts) */}
+        {/* Text-Free Sliding Showcase (Max 10 Cards, Always Playing Shorts) */}
         {displayList.length === 0 ? (
           <div
             className="w-full flex-1 flex items-center justify-center text-center text-[#64748b] text-xs font-mono tracking-widest uppercase select-none"
@@ -339,11 +328,6 @@ export const HomepageCachedFeatured: React.FC<HomepageCachedFeaturedProps> = ({
             </div>
           </div>
         )}
-
-        {/* Bottom: 24-Hour Diurnal Breakdown Graph */}
-        <div className="w-full flex justify-center shrink-0 pt-1 pb-1">
-          <DiurnalPhase24hSummary dayIndex={portraitSelectedDay} />
-        </div>
 
         <style>{`
           @keyframes photosSlowSlide {

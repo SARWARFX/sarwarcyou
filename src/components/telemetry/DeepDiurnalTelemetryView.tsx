@@ -44,8 +44,12 @@ export const DeepDiurnalTelemetryView: React.FC<DeepDiurnalTelemetryViewProps> =
   onClose,
   initialDayIndex = 0,
 }) => {
-  const activeDayIndex = initialDayIndex ?? 0;
+  const [activeDayIndex, setActiveDayIndex] = useState<number>(initialDayIndex ?? 0);
   const [isClosing, setIsClosing] = useState<boolean>(false);
+
+  useEffect(() => {
+    setActiveDayIndex(initialDayIndex ?? 0);
+  }, [initialDayIndex]);
 
   const handleClose = useCallback(() => {
     if (isClosing) return;
@@ -202,8 +206,14 @@ export const DeepDiurnalTelemetryView: React.FC<DeepDiurnalTelemetryViewProps> =
           </span>
         </div>
 
-        {/* Day Needle Clock (Left) + 8-Column 24h Graph (Center) + Night Needle Clock (Right) */}
-        <div className="w-full flex flex-col md:flex-row items-center justify-center gap-4 md:gap-7">
+        {/* Portrait/Mobile TOP: Day (Left) & Night (Right) Needle Clocks */}
+        <div className="flex md:hidden items-center justify-around gap-3 pt-1 pb-3 border-b border-white/10">
+          <PureNeedleClock phases={activeDay?.phasesMins || []} mode="day" size={118} />
+          <PureNeedleClock phases={activeDay?.phasesMins || []} mode="night" size={118} />
+        </div>
+
+        {/* Desktop: Day Needle Clock (Left) + 8-Column 24h Graph (Center) + Night Needle Clock (Right) */}
+        <div className="w-full flex flex-col md:flex-row items-center justify-center gap-4 md:gap-7 py-2 md:py-0">
           <div className="hidden md:flex shrink-0">
             <PureNeedleClock phases={activeDay?.phasesMins || []} mode="day" size={156} />
           </div>
@@ -289,11 +299,53 @@ export const DeepDiurnalTelemetryView: React.FC<DeepDiurnalTelemetryViewProps> =
           <div className="hidden md:flex shrink-0">
             <PureNeedleClock phases={activeDay?.phasesMins || []} mode="night" size={156} />
           </div>
+        </div>
 
-          {/* Mobile / Compact: Day (Left) & Night (Right) clocks side-by-side */}
-          <div className="flex md:hidden items-center justify-center gap-6 pt-1">
-            <PureNeedleClock phases={activeDay?.phasesMins || []} mode="day" size={116} />
-            <PureNeedleClock phases={activeDay?.phasesMins || []} mode="night" size={116} />
+        {/* Portrait/Mobile BOTTOM: Interactive 7-Day Graph (Tap any day to inspect) */}
+        <div className="flex md:hidden flex-col gap-2.5 pt-3 mt-1 border-t border-white/10">
+          <div className="text-[10px] tracking-[0.14em] uppercase text-[#64748b] text-center">
+            TAP A DAY TO INSPECT (7-DAY HISTORY)
+          </div>
+          <div className="grid grid-cols-7 gap-2 items-end w-full">
+            {sevenDays.map((d, idx) => {
+              const isSelected = idx === activeDayIndex;
+              return (
+                <button
+                  key={d.iso}
+                  type="button"
+                  onClick={() => {
+                    hapticMedium();
+                    setActiveDayIndex(idx);
+                  }}
+                  className="flex flex-col items-center gap-1.5 bg-transparent border-0 outline-none p-0 cursor-pointer select-none"
+                >
+                  <span
+                    className={`text-[9px] font-bold ${
+                      isSelected ? 'text-white' : 'text-[#64748b]'
+                    }`}
+                  >
+                    {d.totalMins}m
+                  </span>
+                  <div className="w-3.5 h-[54px] bg-white/[0.05] flex items-end">
+                    <div
+                      className={`w-full transition-all duration-200 ${
+                        isSelected
+                          ? 'bg-[#38bdf8] shadow-[0_0_12px_rgba(56,189,248,0.75)]'
+                          : 'bg-[#475569]'
+                      }`}
+                      style={{ height: `${d.heightPercent}%` }}
+                    />
+                  </div>
+                  <span
+                    className={`text-[10px] font-bold ${
+                      isSelected ? 'text-[#38bdf8]' : 'text-[#64748b]'
+                    }`}
+                  >
+                    {d.dayLetter}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
