@@ -248,14 +248,42 @@ function buildOfflineHtml(videoIndex) {
       <img src="/_v/w" alt="" draggable="false">
     </section>
     <section class="pane pane-video">
-      <video id="v" src="/_v/c/${videoIndex}" autoplay muted loop playsinline disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true" controlslist="nodownload nofullscreen noremoteplayback"></video>
+      <video id="v" src="/_v/c/${videoIndex}" autoplay muted playsinline disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true" controlslist="nodownload nofullscreen noremoteplayback"></video>
     </section>
   </main>
   <script>
     (function(){
       var v=document.getElementById("v");
       if(!v)return;
+      var total=${VIDEO_PATHS.length};
+      var current=${videoIndex};
+      var switching=false;
       v.muted=true;v.defaultMuted=true;v.controls=false;
+      function nextRandom(){
+        if(switching)return;
+        switching=true;
+        var next=current;
+        if(total>1){
+          while(next===current){next=Math.floor(Math.random()*total);}
+        }
+        current=next;
+        v.src="/_v/c/"+current;
+        v.load();
+      }
+      v.addEventListener("loadedmetadata",function(){
+        switching=false;
+        if(isFinite(v.duration)&&v.duration>0){
+          v.currentTime=v.duration*0.2;
+        }
+        var p=v.play();if(p&&p.catch)p.catch(function(){});
+      });
+      v.addEventListener("timeupdate",function(){
+        if(!switching&&isFinite(v.duration)&&v.duration>0&&v.currentTime>=v.duration*0.8){
+          nextRandom();
+        }
+      });
+      v.addEventListener("ended",nextRandom);
+      v.addEventListener("error",nextRandom);
       var p=v.play();if(p&&p.catch)p.catch(function(){});
     })();
   </script>
