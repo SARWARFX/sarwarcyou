@@ -141,14 +141,18 @@ function resolveHiddenAssetPath(pathname) {
   return null;
 }
 
-function buildOfflineHtml(videoIndex) {
-  const slidesHtml = [0, 1]
+function buildSlidesHtml() {
+  return [0, 1]
     .flatMap(() =>
       SLIDESHOW_PATHS.map(
         (_, i) => `<img src="/_v/p/${i}" alt="" loading="eager" decoding="async" draggable="false">`
       )
     )
     .join("");
+}
+
+function buildOfflineHtml(videoIndex) {
+  const slidesHtml = buildSlidesHtml();
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -304,38 +308,36 @@ function getCookie(request, name) {
 }
 
 function renderGatePage({ unlocked, isHidden, errorMsg = "" }) {
-  const statusClass = isHidden ? "hidden-mode" : "open-mode";
-  const statusText = isHidden ? "HIDDEN (Offline Showcase)" : "OPEN (Website Live)";
+  const slidesHtml = buildSlidesHtml();
+  const statusClass = isHidden ? "status-line is-locked" : "status-line";
+  const statusText = isHidden ? "STATE: HIDDEN [503]" : "STATE: OPEN [200 OK]";
   const nextAction = isHidden ? "open" : "hidden";
-  const btnClass = isHidden ? "btn-unlock" : "btn-lock";
-  const btnLabel = isHidden ? "Unlock Website (Set Open)" : "Lock Website (Set Hidden)";
+  const btnClass = isHidden ? "btn" : "btn btn-lock";
+  const btnLabel = isHidden ? "EXEC: UNLOCK_SITE()" : "EXEC: LOCK_SITE()";
 
-  const body = unlocked
-    ? `<div class="card">
-        <div class="eyebrow">SITE_KV • HIDE_THE_SITE</div>
-        <h1>Website Visibility</h1>
-        <p class="sub">Tap below to switch your website instantly without logging into Cloudflare.</p>
-        <div class="status-pill ${statusClass}">
-          <span class="dot"></span>
-          <span>${statusText}</span>
-        </div>
+  const gateBox = unlocked
+    ? `<div class="gate-box">
+        <div class="tag">SYS://VAULT_GATE :: OK</div>
+        <h1>&gt; NODE_VISIBILITY</h1>
+        <p class="sub">Instant SITE_KV toggle.</p>
+        <div class="${statusClass}">${statusText}</div>
         <form method="POST">
           <input type="hidden" name="action" value="${nextAction}">
-          <button type="submit" class="btn ${btnClass}">${btnLabel}</button>
+          <button type="submit" class="${btnClass}">${btnLabel}</button>
         </form>
         <form method="POST">
           <input type="hidden" name="action" value="logout">
-          <button type="submit" class="btn btn-ghost">Lock PIN Screen</button>
+          <button type="submit" class="btn btn-ghost">[ LOCK_SESSION ]</button>
         </form>
       </div>`
-    : `<div class="card">
-        <div class="eyebrow">Private Control</div>
-        <h1>Enter Access PIN</h1>
-        <p class="sub">Enter your secret PIN to manage website visibility.</p>
+    : `<div class="gate-box">
+        <div class="tag">SYS://VAULT_GATE</div>
+        <h1>&gt; AUTH_REQUIRED</h1>
+        <p class="sub">Enter clearance PIN.</p>
         <form method="POST">
-          <input type="password" name="pin" class="field" placeholder="Enter PIN" autocomplete="off" inputmode="numeric" autofocus required>
-          <div class="error">${errorMsg}</div>
-          <button type="submit" class="btn btn-primary">Continue</button>
+          <input type="password" name="pin" class="field" placeholder="_enter_pin" autocomplete="off" inputmode="numeric" autofocus required>
+          <div class="err">${errorMsg}</div>
+          <button type="submit" class="btn">[ AUTHENTICATE ]</button>
         </form>
       </div>`;
 
@@ -349,44 +351,53 @@ function renderGatePage({ unlocked, isHidden, errorMsg = "" }) {
 <style>
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
   html,body{
-    width:100%;height:100%;height:100dvh;background:#06070a;color:#f8fafc;
-    font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
-    display:flex;align-items:center;justify-content:center;padding:20px;
+    width:100%;height:100%;height:100dvh;overflow:hidden;
+    background:#050608;color:#e2e8f0;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    user-select:none;-webkit-user-select:none;
   }
-  .card{
-    width:100%;max-width:380px;background:#0d1017;
-    border:1px solid rgba(255,255,255,0.09);border-radius:22px;
-    padding:28px 24px;box-shadow:0 24px 60px rgba(0,0,0,0.7);
+  .marquee{position:fixed;inset:0;z-index:1;display:flex;align-items:center;overflow:hidden;pointer-events:none}
+  .marquee::after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0.22) 0%,rgba(0,0,0,0.68) 100%)}
+  .track{display:flex;align-items:center;gap:0;width:max-content;will-change:transform;animation:slideRTL 160s linear infinite}
+  .track img{height:100dvh;width:auto;max-width:none;object-fit:cover;border-radius:0;box-shadow:none;display:block;opacity:0.42;filter:saturate(0.95) contrast(1.04);pointer-events:none}
+  @keyframes slideRTL{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(-50%,0,0)}}
+  .stage{position:relative;z-index:2;width:100vw;height:100vh;height:100dvh;padding:3vh 2.5vw;display:grid;grid-template-columns:1fr 1fr;align-items:center;justify-items:center;gap:2vw;overflow:hidden}
+  .pane{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .pane-image{pointer-events:none}
+  .pane-image img{width:auto;height:auto;max-width:calc(100% - 32px);max-height:88dvh;object-fit:contain;display:block;border:none;outline:none;border-radius:12px;box-shadow:none;pointer-events:none;animation:swayLR 11s ease-in-out infinite alternate;will-change:transform}
+  @keyframes swayLR{0%{transform:translateX(-16px)}100%{transform:translateX(16px)}}
+  .gate-box{width:100%;max-width:390px;background:rgba(5,8,13,0.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(0,255,136,0.32);border-radius:10px;padding:28px 24px;color:#d1fae5}
+  .tag{font-size:11px;letter-spacing:0.14em;color:#00ff88;margin-bottom:10px;text-transform:uppercase}
+  h1{font-size:18px;font-weight:700;color:#f8fafc;margin-bottom:6px}
+  .sub{font-size:12px;color:#94a3b8;line-height:1.5;margin-bottom:18px}
+  .field{width:100%;padding:13px 14px;border-radius:8px;border:1px solid rgba(0,255,136,0.35);background:rgba(2,6,10,0.85);color:#00ff88;font-family:inherit;font-size:15px;letter-spacing:0.16em;outline:none;margin-bottom:10px}
+  .field::placeholder{color:rgba(148,163,184,0.65);letter-spacing:0.04em}
+  .field:focus{border-color:#00ff88}
+  .btn{width:100%;padding:13px 16px;border-radius:8px;border:1px solid #00ff88;background:rgba(0,255,136,0.14);color:#00ff88;font-family:inherit;font-size:13.5px;font-weight:700;letter-spacing:0.08em;cursor:pointer;transition:background 0.2s ease,color 0.2s ease}
+  .btn:hover{background:#00ff88;color:#030706}
+  .btn-lock{border-color:#ff4d6d;background:rgba(255,77,109,0.14);color:#ff8fa3}
+  .btn-lock:hover{background:#ff4d6d;color:#fff}
+  .btn-ghost{margin-top:10px;border-color:rgba(255,255,255,0.2);background:transparent;color:#cbd5e1;font-weight:500;font-size:12px;padding:10px}
+  .btn-ghost:hover{background:rgba(255,255,255,0.1);color:#fff}
+  .status-line{font-size:12.5px;font-weight:700;letter-spacing:0.06em;margin-bottom:16px;padding:10px 12px;border-radius:6px;border:1px solid rgba(0,255,136,0.3);background:rgba(0,255,136,0.08);color:#00ff88}
+  .status-line.is-locked{border-color:rgba(255,77,109,0.4);background:rgba(255,77,109,0.1);color:#ff8fa3}
+  .err{font-size:11.5px;color:#ff4d6d;min-height:16px;margin-bottom:10px}
+  @media (orientation:portrait),(max-width:768px){
+    .stage{grid-template-columns:1fr;padding:4dvh 4vw}
+    .pane-image{position:fixed;inset:0;z-index:2;padding:4dvh 4vw}
+    .pane-image img{max-height:86dvh;max-width:calc(92vw - 24px)}
+    .pane-gate{position:fixed;inset:0;z-index:4;padding:20px}
+    .gate-box{background:rgba(5,8,13,0.36);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
   }
-  .eyebrow{font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#64748b;margin-bottom:8px}
-  h1{font-size:20px;font-weight:600;margin-bottom:6px;color:#f1f5f9}
-  .sub{font-size:13px;color:#94a3b8;line-height:1.45;margin-bottom:22px}
-  .field{
-    width:100%;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,0.12);
-    background:#07090e;color:#fff;font-size:16px;letter-spacing:0.12em;outline:none;margin-bottom:12px;
-  }
-  .field:focus{border-color:rgba(96,165,250,0.65)}
-  .btn{
-    width:100%;padding:14px 18px;border-radius:14px;border:none;font-size:15px;font-weight:600;cursor:pointer;
-  }
-  .btn-primary{background:#f8fafc;color:#090b10}
-  .btn-unlock{background:linear-gradient(135deg,#10b981,#059669);color:#fff}
-  .btn-lock{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff}
-  .btn-ghost{
-    margin-top:10px;background:rgba(255,255,255,0.05);color:#cbd5e1;
-    border:1px solid rgba(255,255,255,0.09);font-weight:500;font-size:13px;padding:11px 14px;
-  }
-  .status-pill{
-    display:inline-flex;align-items:center;gap:8px;padding:8px 14px;
-    border-radius:999px;font-size:13px;font-weight:600;margin-bottom:18px;
-  }
-  .status-pill.hidden-mode{background:rgba(239,68,68,0.14);color:#fca5a5;border:1px solid rgba(239,68,68,0.3)}
-  .status-pill.open-mode{background:rgba(16,185,129,0.14);color:#6ee7b7;border:1px solid rgba(16,185,129,0.3)}
-  .dot{width:8px;height:8px;border-radius:50%;background:currentColor}
-  .error{color:#f87171;font-size:12.5px;margin-bottom:12px;min-height:18px}
 </style>
 </head>
-<body>${body}</body>
+<body>
+  <div class="marquee" aria-hidden="true"><div class="track">${slidesHtml}</div></div>
+  <main class="stage">
+    <section class="pane pane-image"><img src="/_v/w" alt="" draggable="false"></section>
+    <section class="pane pane-gate">${gateBox}</section>
+  </main>
+</body>
 </html>`;
 }
 
@@ -464,6 +475,14 @@ export async function onRequest(context) {
   const reqPath = normalizeGatePath(url.pathname);
   if (gatePath && reqPath === gatePath) {
     return handleSecretGate(context.request, context.env);
+  }
+
+  // Always serve the wallpaper & slideshow images so the secret gate works in both open & hidden states
+  if (url.pathname === "/_v/w" || url.pathname.startsWith("/_v/p/")) {
+    const imagePath = resolveHiddenAssetPath(url.pathname);
+    if (imagePath) {
+      return proxyHiddenAsset(context.request, context.env, imagePath);
+    }
   }
 
   if (await checkSiteHidden(context.env)) {
