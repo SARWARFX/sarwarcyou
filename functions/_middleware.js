@@ -548,8 +548,15 @@ function renderGatePage({ unlocked, isHidden, errorMsg = "" }) {
   .status-line{font-size:12.5px;font-weight:700;letter-spacing:0.06em;margin-bottom:16px;padding:10px 12px;border-radius:6px;border:1px solid rgba(0,255,136,0.3);background:rgba(0,255,136,0.08);color:#00ff88}
   .status-line.is-locked{border-color:rgba(255,77,109,0.4);background:rgba(255,77,109,0.1);color:#ff8fa3}
   .err{font-size:11.5px;color:#ff4d6d;min-height:16px;margin-bottom:10px}
-  .mob-only,.ping-sq,.close-x{display:none}
+  .mob-only,.ping-sq,.close-x,.mob-video-slot{display:none}
   .notif-head{display:flex;align-items:center;justify-content:space-between}
+  video::-webkit-media-controls,
+  video::-webkit-media-controls-enclosure,
+  video::-webkit-media-controls-panel,
+  video::-webkit-media-controls-overlay-play-button,
+  video::-webkit-media-controls-start-playback-button{
+    display:none!important;opacity:0!important;-webkit-appearance:none!important;
+  }
   @media (orientation:portrait),(max-width:768px){
     .desk-only{display:none!important}
     .mob-only{display:inline-flex}
@@ -611,6 +618,18 @@ function renderGatePage({ unlocked, isHidden, errorMsg = "" }) {
     }
     .gate-box.is-ctrl .btn{background:#22c55e;color:#031107}
     .gate-box.is-ctrl .btn-lock{background:#ef4444;color:#fff}
+    .gate-box{position:relative;z-index:2}
+    .mob-video-slot{
+      display:flex;position:fixed;left:16px;right:16px;
+      margin:0 auto;width:auto;max-width:min(calc(100% - 32px),calc(20dvh * 16 / 9));
+      aspect-ratio:16 / 9;max-height:20dvh;
+      background:#000;border-radius:12px;overflow:hidden;
+      opacity:0.76;justify-content:center;align-items:center;
+      pointer-events:none;z-index:1;
+    }
+    .mob-video-slot video{width:100%;height:100%;object-fit:contain;display:block;border:none;outline:none;pointer-events:none}
+    .mob-video-top{top:6.5dvh}
+    .mob-video-bottom{bottom:6.5dvh}
   }
   #intro{
     position:fixed;inset:0;z-index:90;background:#000;
@@ -635,7 +654,15 @@ function renderGatePage({ unlocked, isHidden, errorMsg = "" }) {
   <div class="marquee" aria-hidden="true"><div class="track">${slidesHtml}</div></div>
   <main class="stage">
     <section class="pane pane-image" id="wp-pane"><img id="wp-img" src="/_v/w" alt="" draggable="false"></section>
-    <section class="pane pane-gate" id="gate-backdrop">${gateBox}</section>
+    <section class="pane pane-gate" id="gate-backdrop">
+      <div class="mob-video-slot mob-video-top">
+        <video id="v-top" autoplay muted playsinline disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true" controlslist="nodownload nofullscreen noremoteplayback"></video>
+      </div>
+      ${gateBox}
+      <div class="mob-video-slot mob-video-bottom">
+        <video id="v-bot" autoplay muted playsinline disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true" controlslist="nodownload nofullscreen noremoteplayback"></video>
+      </div>
+    </section>
   </main>
   <script>
     (function(){
@@ -649,10 +676,38 @@ function renderGatePage({ unlocked, isHidden, errorMsg = "" }) {
         if(wpImg&&!wpImg.complete){wpImg.addEventListener("load",checkReady);wpImg.addEventListener("error",checkReady);}
         checkReady();
       }
+      var vTop=document.getElementById("v-top"),vBot=document.getElementById("v-bot");
+      function setupGateVideo(el,url){
+        if(!el)return;
+        el.muted=true;el.defaultMuted=true;el.controls=false;
+        el.defaultPlaybackRate=0.75;el.playbackRate=0.75;
+        el.src=url;
+        el.addEventListener("loadedmetadata",function(){
+          el.playbackRate=0.75;
+          if(isFinite(el.duration)&&el.duration>0)el.currentTime=el.duration*0.2;
+        });
+        el.addEventListener("play",function(){el.playbackRate=0.75;});
+        el.addEventListener("timeupdate",function(){
+          if(isFinite(el.duration)&&el.duration>0&&el.currentTime>=el.duration*0.8){
+            el.currentTime=el.duration*0.2;
+          }
+        });
+      }
+      setupGateVideo(vTop,"/_v/c/12?v=2");
+      setupGateVideo(vBot,"/_v/c/8");
+      function playGateVideos(){
+        if(vTop){var p1=vTop.play();if(p1&&p1.catch)p1.catch(function(){});}
+        if(vBot){var p2=vBot.play();if(p2&&p2.catch)p2.catch(function(){});}
+      }
+      function pauseGateVideos(){
+        if(vTop)vTop.pause();
+        if(vBot)vBot.pause();
+      }
+      if(document.body.classList.contains("notif-open"))playGateVideos();
       var wp=document.getElementById("wp-pane"),bd=document.getElementById("gate-backdrop"),cx=document.getElementById("close-notif");
-      if(wp)wp.addEventListener("click",function(){document.body.classList.add("notif-open");});
-      if(cx)cx.addEventListener("click",function(){document.body.classList.remove("notif-open");});
-      if(bd)bd.addEventListener("click",function(e){if(e.target===bd)document.body.classList.remove("notif-open");});
+      if(wp)wp.addEventListener("click",function(){document.body.classList.add("notif-open");playGateVideos();});
+      if(cx)cx.addEventListener("click",function(){document.body.classList.remove("notif-open");pauseGateVideos();});
+      if(bd)bd.addEventListener("click",function(e){if(e.target===bd){document.body.classList.remove("notif-open");pauseGateVideos();}});
     })();
   </script>
 </body>
@@ -735,8 +790,13 @@ export async function onRequest(context) {
     return handleSecretGate(context.request, context.env);
   }
 
-  // Always serve the wallpaper & slideshow images so the secret gate works in both open & hidden states
-  if (url.pathname === "/_v/w" || url.pathname.startsWith("/_v/p/")) {
+  // Always serve the wallpaper, slideshow images, and gate portrait videos in both open & hidden states
+  if (
+    url.pathname === "/_v/w" ||
+    url.pathname.startsWith("/_v/p/") ||
+    url.pathname === "/_v/c/8" ||
+    url.pathname === "/_v/c/12"
+  ) {
     const imagePath = resolveHiddenAssetPath(url.pathname);
     if (imagePath) {
       return proxyHiddenAsset(context.request, context.env, imagePath);
