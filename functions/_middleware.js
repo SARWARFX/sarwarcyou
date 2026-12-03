@@ -78,7 +78,8 @@ async function proxyHiddenAsset(request, env, assetPath) {
     .split("/")
     .map((segment) => encodeURIComponent(segment))
     .join("/");
-  const hfUrl = `https://huggingface.co/datasets/${REPO_ID}/resolve/main/${encodedPath}`;
+  const cacheBust = assetPath === "Video Clips/Favorite/Neela Mami4.mp4" ? "?v=fbba978" : "";
+  const hfUrl = `https://huggingface.co/datasets/${REPO_ID}/resolve/main/${encodedPath}${cacheBust}`;
 
   const forwardHeaders = new Headers();
   const range = request.headers.get("Range");
@@ -243,7 +244,7 @@ function buildOfflineHtml(videoIndex) {
       <img src="/_v/w" alt="" draggable="false">
     </section>
     <section class="pane pane-video">
-      <video id="v" src="/_v/c/${videoIndex}" autoplay muted playsinline disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true" controlslist="nodownload nofullscreen noremoteplayback"></video>
+      <video id="v" src="/_v/c/${videoIndex}${videoIndex === 12 ? "?v=2" : ""}" autoplay muted playsinline disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true" controlslist="nodownload nofullscreen noremoteplayback"></video>
     </section>
   </main>
   <script>
@@ -262,7 +263,7 @@ function buildOfflineHtml(videoIndex) {
           while(next===current){next=Math.floor(Math.random()*total);}
         }
         current=next;
-        v.src="/_v/c/"+current;
+        v.src="/_v/c/"+current+(current===12?"?v=2":"");
         v.load();
       }
       v.addEventListener("loadedmetadata",function(){
