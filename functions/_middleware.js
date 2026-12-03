@@ -248,8 +248,10 @@ function buildOfflineHtml(videoIndex) {
       position:fixed;inset:0;z-index:4;padding:6dvh 5vw;
       opacity:0;pointer-events:none;transition:opacity 0.35s ease;
     }
+    .pane-video::after{pointer-events:none}
     .pane-video video{max-height:82dvh;max-width:90vw;opacity:0.76}
     body.mob-video-on .pane-video{opacity:1;pointer-events:auto;cursor:pointer}
+    body.mob-video-on .pane-video::after{pointer-events:auto}
   }
 </style>
 </head>
