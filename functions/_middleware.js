@@ -151,6 +151,12 @@ function buildSlidesHtml() {
     .join("");
 }
 
+const RED_FAVICON_DATA_URI =
+  "data:image/svg+xml," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="r" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff3b5c"/><stop offset="100%" stop-color="#dc2626"/></linearGradient></defs><path d="M18 10.5C18 7.8 21 6.1 23.3 7.5L53.7 29C55.8 30.2 55.8 33.8 53.7 35L23.3 56.5C21 57.9 18 56.2 18 53.5V10.5Z" fill="url(#r)"/></svg>'
+  );
+
 function buildOfflineHtml(videoIndex) {
   const slidesHtml = buildSlidesHtml();
 
@@ -159,7 +165,8 @@ function buildOfflineHtml(videoIndex) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>&#8203;</title>
+<title>Restricted Archive</title>
+<link rel="icon" type="image/svg+xml" href="${RED_FAVICON_DATA_URI}">
 <style>
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
   html,body{
@@ -347,7 +354,8 @@ function renderGatePage({ unlocked, isHidden, errorMsg = "" }) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>&#8203;</title>
+<title>SYS://KEY</title>
+<link rel="icon" type="image/svg+xml" href="${RED_FAVICON_DATA_URI}">
 <style>
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
   html,body{
