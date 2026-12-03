@@ -169,10 +169,11 @@ function buildOfflineHtml(videoIndex) {
 <title>Restricted Archive</title>
 <link rel="icon" type="image/svg+xml" href="${RED_FAVICON_DATA_URI}">
 <style>
-  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html,body{
     width:100%;height:100%;height:100dvh;overflow:hidden;
     background:#050608;user-select:none;-webkit-user-select:none;
+    touch-action:manipulation;
   }
   .marquee{
     position:fixed;inset:0;z-index:1;display:flex;align-items:center;
@@ -424,12 +425,12 @@ function renderGatePage({ unlocked, isHidden, errorMsg = "" }) {
 <title>SYS://KEY</title>
 <link rel="icon" type="image/svg+xml" href="${RED_FAVICON_DATA_URI}">
 <style>
-  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html,body{
     width:100%;height:100%;height:100dvh;overflow:hidden;
     background:#050608;color:#e2e8f0;
     font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-    user-select:none;-webkit-user-select:none;
+    user-select:none;-webkit-user-select:none;touch-action:manipulation;
   }
   .marquee{position:fixed;inset:0;z-index:1;display:flex;align-items:center;overflow:hidden;pointer-events:none}
   .marquee::after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0.22) 0%,rgba(0,0,0,0.68) 100%)}
