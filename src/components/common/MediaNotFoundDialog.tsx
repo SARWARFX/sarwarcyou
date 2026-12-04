@@ -4,9 +4,9 @@ import { HoloModal } from './HoloModal';
 export interface MediaNotFoundDialogProps {
   isOpen: boolean;
   attemptedPath: string;
-  suggestedTab?: 'SHORTS' | 'CLIPS' | 'PHOTOGRAPHY' | 'BANDHOBI' | 'TRAILER' | 'HOME' | 'TELEMETRY';
+  suggestedTab?: 'SHORTS' | 'CLIPS' | 'PHOTOGRAPHY' | 'BANDHOBI' | 'STORIES' | 'TRAILER' | 'HOME' | 'TELEMETRY';
   onClose: () => void;
-  onNavigateTab: (tab: 'SHORTS' | 'CLIPS' | 'PHOTOGRAPHY' | 'BANDHOBI' | 'TRAILER' | 'HOME' | 'TELEMETRY') => void;
+  onNavigateTab: (tab: 'SHORTS' | 'CLIPS' | 'PHOTOGRAPHY' | 'BANDHOBI' | 'STORIES' | 'TRAILER' | 'HOME' | 'TELEMETRY') => void;
 }
 
 /**

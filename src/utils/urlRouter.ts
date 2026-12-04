@@ -823,7 +823,7 @@ export function getMediaPageUrl(
   return `/${tab}/${pageSlug}/${encodedFile}`;
 }
 
-export type AppTabRoute = 'HOME' | 'TRAILER' | 'SHORTS' | 'CLIPS' | 'PHOTOGRAPHY' | 'BANDHOBI' | 'TELEMETRY';
+export type AppTabRoute = 'HOME' | 'TRAILER' | 'SHORTS' | 'CLIPS' | 'PHOTOGRAPHY' | 'BANDHOBI' | 'STORIES' | 'TELEMETRY';
 
 export interface ParsedAppRoute {
   tab: AppTabRoute;
@@ -903,6 +903,9 @@ export function getSubfolderHref(tabIndex: number, subfolder: string): string {
     if (sub === 'featured') return '/bandhobiz';
     if (sub === 'video clips') return '/bandhobiz/videoclips';
     return `/bandhobiz/${sub}`;
+  }
+  if (tabIndex === 5) { // Stories
+    return '/stories';
   }
   return '/shorts';
 }
@@ -984,6 +987,10 @@ export function parseAppPathname(pathname?: string): ParsedAppRoute {
 
   if (root === 'bandhobiz' || root === 'bandhobi') {
     return parseTabAndSub('BANDHOBI');
+  }
+
+  if (root === 'stories' || root === 'story' || root === 'notes') {
+    return { tab: 'STORIES', subfolder: 'Featured', shortId: null, rawPath: raw, isNotFound: false };
   }
 
   if (root === 'telemetry' || root === 'stats' || root === 'graph' || root === 'screentime') {
